@@ -17,3 +17,6 @@ Thumbs.db
 # demo files dropped in demos/ (only its README is tracked)
 demos/*
 !demos/README.txt
+
+# parser build workspace
+parser/.work/
