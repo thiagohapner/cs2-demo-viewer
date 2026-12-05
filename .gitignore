@@ -1,0 +1,15 @@
+# demos and intermediate data
+*.dem
+data/
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# os / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
