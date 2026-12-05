@@ -125,10 +125,11 @@ const FACE=.42,FOLDER={},PIMG={};
 function probeFolder(n){const ext=['png','jpg','webp'];let i=0;const im=new Image();
  im.onload=()=>{FOLDER[n]=im;render()};im.onerror=()=>{if(++i<ext.length)im.src=`players/${encodeURIComponent(n.toLowerCase())}.${ext[i]}`};
  im.src=`players/${encodeURIComponent(n.toLowerCase())}.${ext[0]}`}
-// a photo the user set in this browser wins over the folder one
-function photo(n){if(PH[n]){let im=PIMG[n];if(!im||im.src!==PH[n]){im=new Image();im.onload=()=>render();im.src=PH[n];PIMG[n]=im}
+// a folder photo always wins; a photo set in this browser is only for players without one
+function photo(n){if(FOLDER[n])return{im:FOLDER[n],src:FOLDER[n].src,s:FACE};
+ if(PH[n]){let im=PIMG[n];if(!im||im.src!==PH[n]){im=new Image();im.onload=()=>render();im.src=PH[n];PIMG[n]=im}
   return im.complete&&im.naturalWidth?{im,src:PH[n],s:1}:null}
- return FOLDER[n]?{im:FOLDER[n],src:FOLDER[n].src,s:FACE}:null}
+ return null}
 function savePhotos(){try{localStorage.setItem(PK,JSON.stringify(PH));return true}catch(e){return false}}
 function note(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='glass toast';document.body.appendChild(e)}e.textContent=t;e.style.opacity=1;clearTimeout(note.h);note.h=setTimeout(()=>e.style.opacity=0,3500)}
 function setPhoto(n,file){const url=URL.createObjectURL(file),im=new Image();
@@ -251,7 +252,7 @@ function right(){const v=V(),el=$('right');
  const fs=$('focussel');if(fs)fs.onchange=e=>{P=e.target.value;render()};
  $('phset').onclick=()=>$('phfile').click();$('phfile').onchange=e=>{const f=e.target.files[0];if(f)setPhoto(P,f)};
  if($('phdel'))$('phdel').onclick=()=>{delete PH[P];delete PIMG[P];savePhotos();render()};
- if(!PH[P]&&FOLDER[P])$('phset').textContent='Replace photo';
+ if(FOLDER[P])el.querySelector('.phc').remove();
  el.querySelectorAll('.ev[data-t]').forEach(d=>d.onclick=()=>{T=+d.dataset.t+0.5;$('t').value=T;draw()})}
 function below(){const v=V();document.querySelectorAll('.fpn').forEach(e=>e.textContent=P+' on '+MN[M]);
  $('rtable').innerHTML=`<tr><th>Rd</th><th>Side</th><th>Result</th><th class="n">Equip</th><th>Route</th><th>Utility</th><th class="n">K</th><th>Death</th></tr>`+v.rounds.map((r,i)=>`<tr data-i="${i}" class="${MODE==='round'&&i===R?'on':''}"><td>${r.n}</td><td class="${sc(r.side)}">${sl(r.side)}</td><td class="${r.won?'w':'l'}">${r.won?'Won':'Lost'}</td><td class="n">$${(r.equip||0).toLocaleString()}</td><td class="mut">${esc(r.places.slice(0,5).join(' → '))}</td><td>${r.nades.map(n=>`<span class="nd" title="${esc(n.type+': '+n.from+' → '+n.to)}" style="background:${NAD[n.type]}"></span>`).join('')||'<span class="mut">none</span>'}</td><td class="n">${r.kills.length||''}</td><td class="mut">${r.death?fmt(r.death.t)+' · '+esc(r.death.vplace):''}</td></tr>`).join('');
