@@ -66,5 +66,5 @@ data/                 intermediate JSON per demo (not tracked by git)
 - Player colors are the in-game teammate colors read from the demo. Both teams use the same five
   colors, so the avatar fill tells the teams apart (dark for the first team, light for the second).
 - `.dem` files are not tracked by git; keep them wherever you like.
-- Player photos: drop `viewer/players/<name in lowercase>.png` (or .jpg/.webp). They are not tracked by git.
+- Player photos: drop `viewer/players/<name in lowercase>.png` (or .jpg/.webp). Players without a file show their initials.
   "Set photo" in the player card stores a photo in your browser instead.
