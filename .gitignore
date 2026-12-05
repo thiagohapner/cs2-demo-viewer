@@ -13,3 +13,6 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# your own player photos (stay on this computer)
+viewer/players/
