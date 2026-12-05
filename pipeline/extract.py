@@ -30,17 +30,13 @@ def clean(v):
     return v
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("demo")
-    ap.add_argument("--out")
-    a = ap.parse_args()
-    out = Path(a.out or Path("data") / (Path(a.demo).stem + ".json"))
+def extract(demo, out):
+    out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
 
-    p = DemoParser(a.demo)
+    p = DemoParser(str(demo))
     mapname = p.parse_header()["map_name"]
-    print(f"{a.demo}: {mapname}")
+    print(f"{demo}: {mapname}")
 
     ticks = p.parse_ticks(["X", "Y", "Z", "last_place_name", "team_name", "team_clan_name", "is_alive",
                            "active_weapon_name", "total_rounds_played", "team_rounds_total",
@@ -139,6 +135,14 @@ def main():
 
     out.write_text(json.dumps(result, separators=(",", ":")))
     print(f"wrote {out}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("demo")
+    ap.add_argument("--out")
+    a = ap.parse_args()
+    extract(a.demo, a.out or Path("data") / (Path(a.demo).stem + ".json"))
 
 
 if __name__ == "__main__":

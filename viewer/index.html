@@ -95,8 +95,16 @@ tr[data-i]{cursor:pointer}tr[data-i]:hover td{background:rgba(255,255,255,.04)}t
   <div class="glass card"><h3><span>Every round · <span class="fpn"></span></span><span class="mut" style="font-size:12px;font-weight:400">click a row to open it</span></h3><table id="rtable"></table></div>
   <div class="glass card"><h3>Utility <span class="fpn"></span> repeats</h3><div class="mut" style="font-size:11.5px;margin:-6px 0 8px">Same type, from the same area into the same area, 2+ times</div><table id="lineups"></table></div>
 </section>
-<script src="all.js"></script>
+<script src="matches/index.js"></script>
 <script>
+/* ---------- pick a match and load its data file (plain <script>, so double-click / file:// works) ---------- */
+const LIST=window.MATCH_LIST||[];let MATCH=null;try{MATCH=localStorage.getItem('cs2dv.match')}catch(e){}
+if(!LIST.some(m=>m.id===MATCH))MATCH=LIST.length?LIST.at(-1).id:null;
+function emptyMsg(t){document.body.innerHTML=`<div class="glass card" style="max-width:460px;margin:20vh auto;font-size:14px"><h3>No match to show</h3><div class="mut">${t}</div></div>`}
+if(!MATCH)emptyMsg('Put .dem files in the <b>demos</b> folder and double-click <b>Update matches.cmd</b>.');
+else{const s=document.createElement('script');s.src='matches/'+LIST.find(m=>m.id===MATCH).file;
+ s.onload=()=>{window.D=window.MATCHES[MATCH].maps;main()};s.onerror=()=>emptyMsg('The data file for this match is missing. Run <b>Update matches.cmd</b> again.');document.head.appendChild(s)}
+function main(){
 const D=window.D,MN=Object.fromEntries(Object.entries(D).map(([k,v])=>[k,v.label])),MAPNO=Object.fromEntries(Object.entries(D).map(([k,v])=>[k,v.order]));
 const TA=()=>D[M].teams[0],TB=()=>D[M].teams[1],TN=t=>esc(t)+(D[M].alias[t]?` <span class="mut" style="font-weight:400">(${esc(D[M].alias[t])})</span>`:'');
 const NAD={Smoke:'#dfe4ea',Flash:'#fff36b',HE:'#ff6b4a',Molotov:'#ff8a1f',Incendiary:'#ff8a1f',Decoy:'#9b9b9b'};
@@ -203,10 +211,11 @@ function drawAll(){for(const n of shownList()){const c=pcol(n),f=n===P,rs=V(n).r
  if(show.nades)for(const r of rs)for(const g of r.nades){traj(g,c,.3);const[a,b]=tf(g.x1,g.y1);nade(g.type,a,b,6)}
  if(show.kills)for(const r of rs){for(const k of r.kills)if(k.vx!=null){const[a,b]=tf(k.vx,k.vy);X(a,b,'#7ee08a',5)}if(r.death&&r.death.vx!=null){const[a,b]=tf(r.death.vx,r.death.vy);X(a,b,'#ff5d5d',5)}}}}
 /* ---------- UI ---------- */
-function topnav(){$('topnav').innerHTML=Object.keys(D).sort((a,b)=>MAPNO[a]-MAPNO[b]).map(k=>`<button class="pill ${k===M?'on':''}" data-k="${k}">${MN[k]}</button>`).join('')+'<span class="sep"></span>'+
+function topnav(){$('topnav').innerHTML=(LIST.length>1?`<select class="focus" id="matchsel" title="Match">${LIST.map(m=>`<option value="${esc(m.id)}" ${m.id===MATCH?'selected':''}>${esc(m.title)} · ${esc(m.added)}</option>`).join('')}</select><span class="sep"></span>`:'')+Object.keys(D).sort((a,b)=>MAPNO[a]-MAPNO[b]).map(k=>`<button class="pill ${k===M?'on':''}" data-k="${k}">${MN[k]}</button>`).join('')+'<span class="sep"></span>'+
  [['round','Round replay'],['all','All rounds overlay']].map(([k,l])=>`<button class="pill ${k===MODE?'on':''}" data-m="${k}">${l}</button>`).join('');
  $('topnav').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{M=b.dataset.k;R=0;T=0;Z=1;PX=PY=0;render()});
- $('topnav').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;render()})}
+ $('topnav').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;render()});
+ if($('matchsel'))$('matchsel').onchange=e=>{try{localStorage.setItem('cs2dv.match',e.target.value)}catch(x){}location.reload()}}
 function hero(){const last=D[M].rounds.at(-1).score;$('maptag').textContent=`Map ${MAPNO[M]}`;$('mapname').textContent=MN[M];
  $('score').innerHTML=`<span>${esc(TA())}</span><b>${last[TA()]??0}</b><span class="mut">–</span><b>${last[TB()]??0}</b><span>${TN(TB())}</span>`;
  document.title=`${D[M].teams.map(t=>D[M].alias[t]||t).join(' vs ')} · demo viewer`}
@@ -272,4 +281,5 @@ addEventListener('resize',resize);
 {const all=D[M].rounds[0].players.map(p=>p.name);if(!all.includes(P)){P=players()[TA()][0];SHOWN=new Set([P])}}
 render();resize();
 new Set(Object.values(D).flatMap(d=>d.rounds[0].players.map(p=>p.name))).forEach(probeFolder);
+}
 </script></body></html>

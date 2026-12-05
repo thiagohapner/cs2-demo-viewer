@@ -13,3 +13,7 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# demo files dropped in demos/ (only its README is tracked)
+demos/*
+!demos/README.txt
