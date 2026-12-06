@@ -3,7 +3,7 @@
 <title>RadarLab · CS2 demo viewer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300..900&family=Red+Hat+Mono:wght@300..700&family=Red+Hat+Text:wght@300..700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block" rel="stylesheet">
-<link rel="stylesheet" href="ds/tokens.css"><link rel="stylesheet" href="ds/components.css">
+<link rel="stylesheet" href="ds/tokens.css?v=dev"><link rel="stylesheet" href="ds/components.css?v=dev">
 <style>
 /* RadarLab viewer. Every colour, size and font comes from the design system (ds/tokens.css, ds/components.css,
    copied from design/system/). The page follows RADAR BLEED (docs/radar-bleed.md): the map is the background. */
@@ -183,8 +183,8 @@ body.dragging .dropzone{display:grid}
   <div class="card pcard"><h3><span>Utility repeats · <span class="fpn"></span></span></h3><div class="mut" style="font-size:12px;margin:-8px 0 8px">Same type, from the same area into the same area, 2+ times</div><div class="tablewrap"><table id="lineups"></table></div></div>
 </section>
 <div class="dropzone"><div>Drop .dem files to add a match<div class="mut" style="font-size:13px;font-weight:400;margin-top:6px">They are read on this computer, nothing is uploaded</div></div></div>
-<script src="matches/index.js"></script>
-<script src="icons.js"></script>
+<script src="matches/index.js?v=dev"></script>
+<script src="icons.js?v=dev"></script>
 <script>
 /* ---------- matches: built-in ones (viewer/matches/*.js) + ones added in this browser (IndexedDB) ---------- */
 const BUILTIN=(window.MATCH_LIST||[]).map(m=>({...m,src:'file'}));
@@ -258,7 +258,7 @@ function friendly(e){const m=String(e&&e.message||e);
  if(/No radar/.test(m))return m.replace(/\.$/,'')+'.';
  if(/memory|allocation/i.test(m))return 'Not enough memory to read this demo.';
  return 'Could not read this demo. It may be broken or not a CS2 demo.'}
-function readDemo(file,cal,onp){return new Promise((ok,no)=>{const w=new Worker('demo-worker.js');ADDING.worker=w;
+function readDemo(file,cal,onp){return new Promise((ok,no)=>{const w=new Worker('demo-worker.js?v=dev');ADDING.worker=w;
  const end=()=>{w.terminate();ADDING.worker=null}; // a fresh worker per demo, so its memory is freed
  w.onmessage=e=>{const d=e.data;if(d.map){end();ok(d.map)}else if(d.error){end();no(new Error(d.error))}else onp(d.progress,d.stage)};
  w.onerror=e=>{end();no(new Error(e.message||'worker failed'))};w.postMessage({file,cal})})}

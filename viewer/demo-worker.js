@@ -5,7 +5,7 @@
 // Message in:  {file: File, cal: {<map name>: {pos_x, pos_y, scale}}}
 // Messages out: {progress: 0..1, stage: "..."}, then {map: {...}} or {error: "..."}
 
-importScripts('parser/demoparser2.js');
+importScripts('parser/demoparser2.js?v=dev');
 
 const SAMPLE = 32; // ticks between path samples (0.5 s at 64 tick)
 const GRENADES = [['smoke', 'Smoke'], ['flash', 'Flash'], ['hegrenade', 'HE'], ['molotov', 'Molotov'],
@@ -235,7 +235,7 @@ function build(bytes, cal) {
 
 onmessage = async e => {
   try {
-    ready ??= wasm_bindgen({module_or_path: 'parser/demoparser2_bg.wasm'});
+    ready ??= wasm_bindgen({module_or_path: 'parser/demoparser2_bg.wasm?v=dev'});
     await ready;
     progress(0.01, 'Opening demo');
     const bytes = new Uint8Array(await e.data.file.arrayBuffer());
