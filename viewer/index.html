@@ -269,7 +269,7 @@ addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dragN=0;do
 function main(){
 const D=window.D,MN=Object.fromEntries(Object.entries(D).map(([k,v])=>[k,v.label])),MAPNO=Object.fromEntries(Object.entries(D).map(([k,v])=>[k,v.order]));
 const TA=()=>D[M].teams[0],TB=()=>D[M].teams[1],TN=t=>esc(t)+(D[M].alias[t]?` <span class="mut" style="font-weight:400">(${esc(D[M].alias[t])})</span>`:'');
-const NAD={Smoke:'#8B918D',Flash:'#D4AA00',HE:'#EF6B3B',Molotov:'#EF8A2B',Incendiary:'#EF8A2B',Decoy:'#8B918D'};
+const NAD={Smoke:'#A3A3A3',Flash:'#E0B800',HE:'#F0663A',Molotov:'#F28B2C',Incendiary:'#F28B2C',Decoy:'#8FA8BF'};
 // RadarLab game icons (icons.js) for utility, bomb, kills and deaths: same icon in feeds, legend, tables and on the map
 const NIC={Smoke:'smoke',Flash:'flash',HE:'he',Molotov:'molotov',Incendiary:'molotov',Decoy:'decoy'};
 const KILLC='#0C9762',DEATHC='#E5484D',ic=(n,c)=>RL_ICONS[n]?rlIcon(n,c):`<span class="ms"${c?` style="color:${c}"`:''}>${n}</span>`,nic=t=>ic(NIC[t]||'circle',NAD[t]);
@@ -337,17 +337,19 @@ function avatar(n,x,y,r,alpha=1){const p=photo(n);cx.globalAlpha=alpha;cx.beginP
  cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=TEAMFILL(n);cx.fill();cx.lineWidth=3.5;cx.strokeStyle=pcol(n);cx.stroke();
  cx.fillStyle=isF(n)?'#fff':'#000';cx.font=`600 ${Math.round(r*.78)}px Outfit,system-ui`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(ini(n),x,y+.5);cx.textAlign='left';cx.textBaseline='alphabetic';cx.globalAlpha=1}
 let LBL=[];
-function pillLabel(t,x,y,opt={}){cx.font=`${opt.bold?600:500} 12px Outfit,system-ui`;const w=cx.measureText(t).width+16,h=21;
+function pillLabel(t,x,y,opt={}){if(opt.dot&&!opt.bg){opt.bg='rgba(17,19,19,.94)';opt.fg='#fff'}// event labels: dark chips like the icons; player names stay white
+ cx.font=`${opt.bold?600:500} 12px Outfit,system-ui`;const w=cx.measureText(t).width+16,h=21;
  let n=0;while(n<8&&LBL.some(([a,b,ww])=>x<a+ww&&x+w>a&&Math.abs(b-y)<h+2)){y+=h+3;n++}LBL.push([x,y,w]);
  cx.save();cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=6;cx.shadowOffsetY=1;cx.beginPath();cx.roundRect(x,y-h/2,w,h,h/2);cx.fillStyle=opt.bg||'rgba(255,255,255,.97)';cx.fill();cx.restore();if(opt.ring){cx.strokeStyle=opt.ring;cx.lineWidth=2;cx.stroke()}
  if(opt.dot){cx.beginPath();cx.arc(x+10,y,3.5,0,7);cx.fillStyle=opt.dot;cx.fill()}
  cx.fillStyle=opt.fg||'#000';cx.fillText(t,x+(opt.dot?18:8),y+4)}
-// a white badge with a RadarLab game icon, drawn on the radar
-function badge(icon,color,x,y,r,bg='#fff'){cx.save();cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=6;cx.shadowOffsetY=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=bg;cx.fill();cx.restore();
- const k=r*1.45/24;cx.save();cx.translate(x-12*k,y-12*k);cx.scale(k,k);cx.fillStyle=color;
+// a dark chip with a coloured rim and a RadarLab game icon, drawn on the radar
+function badge(icon,color,x,y,r){cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=8;cx.shadowOffsetY=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle='#111313';cx.fill();cx.restore();
+ cx.globalAlpha=.75;cx.lineWidth=1.5;cx.strokeStyle=color;cx.stroke();cx.globalAlpha=1;
+ const k=r*1.4/24;cx.save();cx.translate(x-12*k,y-12*k);cx.scale(k,k);cx.fillStyle=color;
  if(RL_ICONS[icon])cx.fill(P2D[icon]||(P2D[icon]=new Path2D(RL_ICONS[icon])),'evenodd');else{cx.beginPath();cx.arc(12,12,6,0,7);cx.fill()}cx.restore()}
 const P2D={};
-function nade(type,x,y,r){if(type==='Smoke'){cx.beginPath();cx.arc(x,y,r*2.1,0,7);cx.fillStyle='rgba(236,239,241,.55)';cx.fill();cx.strokeStyle='rgba(255,255,255,.95)';cx.lineWidth=1.5;cx.stroke()}
+function nade(type,x,y,r){if(type==='Smoke'){cx.beginPath();cx.arc(x,y,r*3,0,7);cx.fillStyle='rgba(225,228,230,.22)';cx.fill();cx.strokeStyle='rgba(255,255,255,.4)';cx.lineWidth=1;cx.stroke()}
  badge(NIC[type]||'circle',NAD[type]||'#888',x,y,r*1.55)}
 // kill (green crosshair) or death (red skull) marker
 function X(x,y,c,s=6){const kill=c==='kill';badge(kill?'kill':'death',kill?KILLC:DEATHC,x,y,s+5)}
