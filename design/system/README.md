@@ -26,6 +26,7 @@ RadarLab is a CS2 demo viewer and analysis tool for players who want to see what
 - Sides: `ct`/`t` for fills (dots, rings, round markers), `ct-ink`/`t-ink` when the side colour is text on a light or dark surface.
 - Results: wins use `accent`, losses `danger` (`danger-ink` as text). Always pair with a word or icon ("Won", "Lost", kill or death icon): green and red are never told apart by hue alone.
 - The map stage: a gradient `stage-light` → `surface-stage` → `stage-deep`: pale sage in light theme, near-black slate in dark. The radar bleed and vignette use the same tokens. The radar is greyscale on it (`map-filter`, `map-blend`, `map-opacity`, `map-shadow`; dark theme swaps in the `-dark` variants for dark, low-contrast relief).
+- The replay viewer opens in dark theme; people can switch to light, and their choice is kept.
 - On the stage, white text and green go on smoked glass (`glass-stage` with `ink-on-stage`, `ink-on-stage-muted`, `accent-stage`); black text goes on frosted glass (`glass-stage-light`, `ink-on-stage-glass-light`). Text directly on the bare stage (the map title, callouts, distance labels) is `ink-on-stage-bare`: black in light theme, near-white in dark. Focus on the stage is `focus-stage`.
 - **Colour on the stage only where it matters.** The map stays grey. The selected player's path is `path-focus` (2.5px, the one bright line); other paths are `path-ct` / `path-t` at half strength (1.5px). CT/T dots, `util-*` chips, kills and deaths are at full strength. A bombsite may get the neutral `site-tint`.
 - The brand palette, for brand moments (cover, social, marketing): `green-spring`, `green-field`, `green-deep`, `green-night`, `grey-sage`, `grey-mist`, `grey-silver`, `grey-graphite`, `black`. A spring-to-night gradient (`green-spring` → `green-deep` → `green-night`) is allowed on brand surfaces only, never in the product UI.
@@ -33,7 +34,7 @@ RadarLab is a CS2 demo viewer and analysis tool for players who want to see what
 ## Type
 
 - Three Red Hat families from Google Fonts: **Red Hat Display** (`display`) for titles and big numbers, **Red Hat Text** (`text`) for interface copy, **Red Hat Mono** (`mono`) for data, timestamps and eyebrows.
-- `display-xl` and `display-l` are light (300) with tight tracking, in sentence case: calm and editorial. One display title per screen, usually the map name on the bare stage (`MapTitle`).
+- `display-xl` and `display-l` are light (300) with tight tracking, in sentence case: calm and editorial. Use them for the big numbers that lead a screen, such as the score. The map name is a light heading (`MapTitle`, 32px), smaller than the score.
 - Card titles are `title`; body is `body`; small UI is `label`; metadata is `caption`.
 - Numbers: `stat-xl` for the one figure that matters on a tile, `stat` for supporting ones; always `font-variant-numeric: tabular-nums`.
 - Eyebrows and table headers: `eyebrow`, uppercase, `ink-muted`.

@@ -189,8 +189,8 @@
   },
   "lastChange": {
     "by": "thiagohapner",
-    "at": "2026-12-06T17:20:30.000Z",
+    "at": "2026-12-06T18:23:00.000Z",
     "via": "Claude Code",
-    "note": "Side colours: CT is Deep Blue #243d66, T is Laranja #ee3810 (text and path variants adjusted for contrast)"
+    "note": "MapTitle becomes a 32px light heading (the score leads the replay screen); the replay viewer opens in dark theme"
   }
 }

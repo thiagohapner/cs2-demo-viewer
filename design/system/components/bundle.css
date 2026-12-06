@@ -215,7 +215,7 @@ body { margin: 0; background: var(--surface-page); color: var(--ink); font: 400 
 .rl-glass.stage .rl-dim { color: var(--ink-on-stage-dim); }
 .rl-glass.stage-light .rl-dim { color: #6b6b6b; }
 
-/* The map title: large, light, sentence case, directly on the bare stage. */
-.rl-map-title { margin: 0; font: 300 96px/0.92 var(--font-display); letter-spacing: -0.04em; color: var(--ink-on-stage-bare); }
-.rl-map-title.l { font-size: 56px; line-height: 1; letter-spacing: -0.035em; }
+/* The map title: a light heading in sentence case, directly on the bare stage. Smaller than the score: the score leads. */
+.rl-map-title { margin: 0; font: 300 32px/36px var(--font-display); letter-spacing: -0.02em; color: var(--ink-on-stage-bare); }
+.rl-map-title.l { font-size: 26px; line-height: 30px; }
 .rl-map-title small { display: block; margin: var(--space-2) 0 0 3px; font: 500 13px/18px var(--font-text); letter-spacing: 0; color: var(--ink-muted); }
