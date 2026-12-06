@@ -2,7 +2,7 @@
 
 **Radar Bleed** is how the replay screen's background works: the map fills the whole screen, and its own colours bleed out from the centre to the edges. The UI floats on top.
 
-This is a fixed rule. The design system in `design/system/` decides every colour, and this page only names the role each colour plays (the token names below). The design system can change colours, type, cards, buttons and panels. It must keep everything on this page working the same way. Prototype: `viewer/layout-preview.html` (look for `RADAR BLEED` in the code).
+This is a fixed rule. The design system in `design/system/` decides every colour, and this page only names the role each colour plays (the token names below). The design system can change colours, type, cards, buttons and panels. It must keep everything on this page working the same way. Built in `viewer/index.html` (look for `RADAR BLEED` in the code).
 
 ## The rule in one line
 
