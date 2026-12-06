@@ -6,30 +6,39 @@
 <style>
 /* ---------- RadarLab design tokens (same as the viewer) ---------- */
 :root{
- --bg:#EDEEEC;--bg2:#E3E5E2;--card:#FFFFFF;--line:#E1E3DF;--tx:#0B0D0C;--mut:#6E746F;--mut2:#A2A7A3;
- --green:#1FBF75;--green-d:#0E8A55;--mint:#A8E6C6;--black:#0B0D0C;
- --ct:#3F86F2;--t:#E8A03A;--win:#1FBF75;--loss:#E5484D;
+ --bg:#E3E3E3;--bg2:#D1D1D1;--card:#FFFFFF;--line:#D1D1D1;--steel:#BDBDBD;--tx:#000000;--mut:#666666;--mut2:#9E9E9E;
+ --green:#0C9762;--green-d:#08744B;--mint:#7FD1AE;--black:#000000;--night:#0A0B0B;
+ --ct:#3F86F2;--t:#E8A03A;--win:#0C9762;--loss:#E5484D;
  --r:28px;--r2:20px;--r3:14px;
- --glass:rgba(255,255,255,.55);--glass-line:rgba(255,255,255,.75);
- --shadow:0 1px 2px rgba(11,13,12,.04),0 12px 32px rgba(11,13,12,.06);
+ --shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.06);
  --font:"Outfit",ui-sans-serif,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 var(--font);-webkit-font-smoothing:antialiased}
 .ms{font-family:"Material Symbols Rounded";font-weight:400;font-style:normal;font-size:22px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";font-variation-settings:"FILL" 1,"wght" 500,"opsz" 24}
 .caps{font:500 12px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.04em}
-.glass{background:var(--glass);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 30px rgba(11,13,12,.10)}
-.glass.dark{background:rgba(20,24,22,.42);border-color:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.25)}
+/* liquid glass: clear body, strong blur and colour lift, a bright rim where light hits, a soft top sheen */
+.glass{position:relative;isolation:isolate;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.26));
+ backdrop-filter:blur(10px) saturate(185%) brightness(1.04);-webkit-backdrop-filter:blur(10px) saturate(185%) brightness(1.04);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35),0 0 0 .5px rgba(0,0,0,.05),0 14px 34px rgba(0,0,0,.12)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.25) 30%,rgba(255,255,255,.08) 60%,rgba(255,255,255,.7));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(120% 90% at 25% -10%,rgba(255,255,255,.5),transparent 55%)}
+.glass.dark{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+ backdrop-filter:blur(9px) saturate(185%) brightness(1.1);-webkit-backdrop-filter:blur(9px) saturate(185%) brightness(1.1);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.42),inset 0 -1px 1px rgba(255,255,255,.10),0 14px 34px rgba(0,0,0,.42)}
+.glass.dark::after{background:radial-gradient(120% 90% at 25% -10%,rgba(255,255,255,.16),transparent 55%)}
 section{position:relative;overflow:hidden}
 .wrap{max-width:1400px;margin:0 auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .tile{position:relative;overflow:hidden;background:var(--bg);min-height:640px;display:grid;place-items:center}
-.tile.dark{background:#0B0D0C;color:#fff}
-.tile.grey{background:#DCDEDB}
+.tile.dark{background:#000;color:#fff}
+.tile.grey{background:#D1D1D1}
 .cta{display:inline-flex;align-items:center;gap:8px;background:var(--black);color:#fff;border-radius:999px;padding:10px 18px;font-weight:500;font-size:14px}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 14px;font-size:13px}
 /* mark */
 .mark{display:block}
 /* cover */
-.cover{background:#0B0D0C;color:#fff;min-height:100vh;padding:40px 44px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto}
+.cover{background:#000;color:#fff;min-height:100vh;padding:40px 44px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto}
 .cover .wm{font-size:clamp(64px,9vw,148px);line-height:.92;font-weight:600;letter-spacing:-.03em}
 .cover .wm sup{font-size:.22em;font-weight:400;vertical-align:top;margin-left:.1em;position:relative;top:.35em}
 /* sections */
@@ -43,7 +52,7 @@ section{position:relative;overflow:hidden}
 .hex i{width:12px;height:12px;border-radius:50%;display:block}
 /* icon grid */
 .icons{display:grid;grid-template-columns:repeat(6,72px);gap:14px}
-.icons div{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;color:#3a3f3c}
+.icons div{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;color:#333;background:#fff;box-shadow:var(--shadow)}
 .icons small{display:block}
 /* device */
 .laptop{width:min(1100px,92vw);aspect-ratio:16/10;border-radius:22px;background:#111;padding:14px;box-shadow:0 40px 80px rgba(0,0,0,.18)}
@@ -53,41 +62,41 @@ section{position:relative;overflow:hidden}
 .phone .scr{width:100%;height:100%;border-radius:37px;overflow:hidden;position:relative;background:var(--bg)}
 .phone iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform-origin:0 0}
 /* misc mocks */
-.appicon{width:120px;height:120px;border-radius:28px;background:#0B0D0C;display:grid;place-items:center;box-shadow:0 20px 40px rgba(0,0,0,.18)}
-.tag{width:260px;height:520px;border-radius:26px;background:#F4F5F3;box-shadow:0 30px 60px rgba(0,0,0,.12);position:relative;padding:22px;overflow:hidden}
-.tag .hole{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:#DCDEDB;box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
+.appicon{width:120px;height:120px;border-radius:28px;background:#000;display:grid;place-items:center;box-shadow:0 20px 40px rgba(0,0,0,.18)}
+.tag{width:260px;height:520px;border-radius:26px;background:#F0F0F0;box-shadow:0 30px 60px rgba(0,0,0,.12);position:relative;padding:22px;overflow:hidden}
+.tag .hole{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:26px;height:26px;border-radius:50%;background:#D1D1D1;box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
 .radarbg{position:absolute;inset:0;background-size:cover;background-position:center}
 .quote{font-size:clamp(40px,6vw,92px);font-weight:500;letter-spacing:-.03em;line-height:1}
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .chips span{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.6);font-size:13px;color:var(--mut)}
-.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .sw{height:280px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;font:500 13px var(--mono)}
 @media(max-width:900px){.grid2,.cover{grid-template-columns:1fr}.tile{min-height:440px}.swatches{grid-template-columns:1fr 1fr}.icons{grid-template-columns:repeat(4,64px)}.icons div{width:64px;height:64px}.sec-pad{padding:80px 22px}.cover{padding:28px 22px}}
 </style></head><body>
 
 <!-- 1. cover -->
 <section class="cover">
- <div class="caps" style="color:#9aa09c">2026</div>
- <div class="caps" style="color:#cfd3d0;max-width:300px">Watch every round with radar precision and tick-level detail.</div>
+ <div class="caps" style="color:#9A9A9A">2026</div>
+ <div class="caps" style="color:#CFCFCF;max-width:300px">Watch every round with radar precision and tick-level detail.</div>
  <div style="align-self:center"><svg class="mark" width="120" height="120" data-mark="green"></svg></div>
  <div style="align-self:center"><div class="wm">Radar<br>Lab<sup>™</sup></div></div>
- <div class="caps" style="color:#cfd3d0;max-width:360px">RadarLab is a demo viewer for CS2 players who want to see what really happened, not just the scoreboard.</div>
- <div class="caps" style="color:#cfd3d0">Demo replay<br>Utility tracking<br>Player metrics<br>…</div>
+ <div class="caps" style="color:#CFCFCF;max-width:360px">RadarLab is a demo viewer for CS2 players who want to see what really happened, not just the scoreboard.</div>
+ <div class="caps" style="color:#CFCFCF">Demo replay<br>Utility tracking<br>Player metrics<br>…</div>
 </section>
 
 <!-- 2. logo construction + app icon -->
 <section class="grid2" style="margin-top:6px">
  <div class="tile grey">
   <svg viewBox="0 0 600 600" width="100%" height="100%" style="position:absolute;inset:0" preserveAspectRatio="xMidYMid slice">
-   <g fill="none" stroke="#B9BDB9" stroke-width="1">
+   <g fill="none" stroke="#B5B5B5" stroke-width="1">
     <circle cx="300" cy="300" r="210"/><circle cx="300" cy="300" r="140"/><circle cx="300" cy="300" r="70"/>
     <line x1="0" y1="300" x2="600" y2="300"/><line x1="300" y1="0" x2="300" y2="600"/>
     <line x1="90" y1="90" x2="510" y2="510"/><line x1="510" y1="90" x2="90" y2="510"/>
    </g>
-   <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A7ABA7" stroke-width="1.2"/></pattern></defs>
-   <g transform="translate(300 300) scale(3.2)" fill="url(#hatch)" stroke="#8F948F" stroke-width=".35"><path data-mark-path/></g>
+   <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#A8A8A8" stroke-width="1.2"/></pattern></defs>
+   <g transform="translate(300 300) scale(3.2)" fill="url(#hatch)" stroke="#8F8F8F" stroke-width=".35"><path data-mark-path/></g>
   </svg>
-  <div class="caps" style="position:absolute;left:26px;bottom:24px;color:#7d837e">Mark construction · crosshair + plant dot</div>
+  <div class="caps" style="position:absolute;left:26px;bottom:24px;color:#7A7A7A">Mark construction · crosshair + radar ring + pixel</div>
  </div>
  <div class="tile">
   <div style="display:flex;flex-direction:column;align-items:center;gap:40px">
@@ -124,7 +133,7 @@ section{position:relative;overflow:hidden}
  </div>
  <div class="glass" style="position:absolute;right:14%;bottom:12%;border-radius:22px;padding:14px 18px;display:flex;gap:18px;align-items:center">
   <div><div style="font-size:12px;color:var(--mut)">Headshot kills</div><div style="font-size:30px;font-weight:600;letter-spacing:-.02em">60%</div></div>
-  <svg width="64" height="64" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#DCDEDB" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#1FBF75" stroke-width="4" stroke-dasharray="56.5 94.2" stroke-linecap="round" transform="rotate(-90 18 18)"/></svg>
+  <svg width="64" height="64" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#D1D1D1" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="#0C9762" stroke-width="4" stroke-dasharray="56.5 94.2" stroke-linecap="round" transform="rotate(-90 18 18)"/></svg>
  </div>
  <div class="caps" style="position:absolute;left:44px;top:44px;color:var(--mut)">Typeface · Outfit (Google Fonts) · data in Geist Mono</div>
  <div style="position:absolute;left:44px;bottom:44px;display:flex;gap:28px;align-items:baseline;color:var(--mut)">
@@ -133,28 +142,29 @@ section{position:relative;overflow:hidden}
 </section>
 
 <!-- 4. dark slogan on radar -->
-<section style="min-height:640px;display:grid;place-items:center;background:#0B0D0C;color:#fff">
+<section style="min-height:640px;display:grid;place-items:center;background:#000;color:#fff">
  <div class="radarbg" style="background-image:url(radars/de_dust2.png);opacity:.35;filter:grayscale(.3)"></div>
- <div style="position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 50%,rgba(11,13,12,.2),rgba(11,13,12,.9))"></div>
+ <div style="position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 50%,rgba(0,0,0,.2),rgba(0,0,0,.9))"></div>
  <div style="position:relative;text-align:center;padding:0 22px">
   <div class="quote">Read the round.<br>Not the scoreboard.</div>
-  <div class="caps" style="color:#cfd3d0;margin-top:28px;max-width:420px;margin-inline:auto">Every path, every grenade, every trade, replayed on the radar, in one view.</div>
+  <div class="caps" style="color:#CFCFCF;margin-top:28px;max-width:420px;margin-inline:auto">Every path, every grenade, every trade, replayed on the radar, in one view.</div>
  </div>
 </section>
 
 <!-- 5. colour -->
-<section style="background:#DCDEDB;min-height:760px;margin-top:6px">
- <div class="caps" style="position:absolute;left:44px;top:44px;color:#7d837e">Colour · smoke-grey surfaces, one green, black for action</div>
- <div class="ball" style="width:220px;height:220px;left:6%;top:30%;background:#F4F5F3"></div><div class="hex glass" style="left:calc(6% + 190px);top:calc(30% + 40px)"><i style="background:#F4F5F3;border:1px solid #ccc"></i>#F4F5F3</div>
- <div class="ball" style="width:170px;height:170px;left:46%;top:8%;background:#A8E6C6"></div><div class="hex glass" style="left:calc(46% + 150px);top:calc(8% + 60px)"><i style="background:#A8E6C6"></i>#A8E6C6</div>
- <div class="ball" style="width:230px;height:230px;right:6%;top:42%;background:#0B0D0C"></div><div class="hex glass" style="right:calc(6% + 200px);top:calc(42% + 90px)"><i style="background:#0B0D0C"></i>#0B0D0C</div>
- <div class="ball" style="width:300px;height:300px;left:30%;bottom:-60px;background:#1FBF75"><svg width="110" height="110" data-mark="dark"></svg></div><div class="hex glass" style="left:calc(30% - 130px);bottom:120px"><i style="background:#1FBF75"></i>#1FBF75</div>
+<section style="background:radial-gradient(90% 120% at 100% 100%,#0C9762 0%,rgba(12,151,98,.55) 30%,rgba(209,209,209,0) 70%),#D1D1D1;min-height:760px;margin-top:6px">
+ <div class="caps" style="position:absolute;left:44px;top:44px;color:#7A7A7A">Colour · neutral greys, one green, black for action, a dark stage for the map</div>
+ <div class="ball" style="width:220px;height:220px;left:6%;top:30%;background:#E3E3E3"></div><div class="hex glass" style="left:calc(6% + 190px);top:calc(30% + 40px)"><i style="background:#E3E3E3;border:1px solid #bbb"></i>#E3E3E3</div>
+ <div class="ball" style="width:170px;height:170px;left:46%;top:8%;background:#BDBDBD"></div><div class="hex glass" style="left:calc(46% + 150px);top:calc(8% + 60px)"><i style="background:#BDBDBD"></i>#BDBDBD</div>
+ <div class="ball" style="width:230px;height:230px;right:6%;top:30%;background:#000"></div><div class="hex glass" style="right:calc(6% + 200px);top:calc(30% + 90px)"><i style="background:#000"></i>#000000</div>
+ <div class="ball" style="width:300px;height:300px;left:30%;bottom:-60px;background:#0C9762"><svg width="110" height="110" data-mark="dark"></svg></div><div class="hex glass" style="left:calc(30% - 130px);bottom:120px"><i style="background:#0C9762"></i>#0C9762</div>
 </section>
 <div class="swatches" style="margin-top:6px">
- <div class="sw" style="background:#F4F5F3"><span>Paper</span><span>#F4F5F3<br>Cards, map stage</span></div>
- <div class="sw" style="background:#E1E3DF"><span>Smoke</span><span>#E1E3DF<br>Lines, page</span></div>
- <div class="sw" style="background:#1FBF75;color:#0B0D0C"><span>Plant green</span><span>#1FBF75<br>Accent, wins, selection</span></div>
- <div class="sw" style="background:#0B0D0C;color:#fff"><span>Black</span><span>#0B0D0C<br>Primary action, text</span></div>
+ <div class="sw" style="background:#E3E3E3"><span>Mist</span><span>#E3E3E3<br>Page</span></div>
+ <div class="sw" style="background:#D1D1D1"><span>Silver</span><span>#D1D1D1 · #BDBDBD<br>Lines, tiles</span></div>
+ <div class="sw" style="background:#0C9762;color:#000"><span>Field green</span><span>#0C9762<br>Accent, wins, selection</span></div>
+ <div class="sw" style="background:#000;color:#fff"><span>Black</span><span>#000000<br>Primary action, text</span></div>
+ <div class="sw" style="background:radial-gradient(80% 80% at 50% 45%,#1A1D1C,#0A0B0B);color:#fff"><span>Night</span><span>#0A0B0B<br>Map stage</span></div>
  <div class="sw" style="background:linear-gradient(90deg,#3F86F2 50%,#E8A03A 50%);color:#fff"><span>Sides</span><span>#3F86F2 CT<br>#E8A03A T</span></div>
 </div>
 
@@ -163,14 +173,15 @@ section{position:relative;overflow:hidden}
  <div class="tile">
   <div><div class="icons" id="icons"></div><div class="caps" style="color:var(--mut);margin-top:28px;text-align:center">Material Symbols Rounded · filled, weight 500</div></div>
  </div>
- <div class="tile grey">
-  <div class="glass" style="border-radius:30px;padding:16px;display:flex;flex-direction:column;gap:6px;align-items:center">
-   <svg width="34" height="34" data-mark="green" style="margin:6px 0 10px"></svg>
+ <div class="tile dark">
+  <div class="radarbg" style="background-image:url(radars/de_nuke.png);opacity:.55"></div>
+  <div class="glass dark" style="border-radius:30px;padding:16px;display:flex;flex-direction:column;gap:6px;align-items:center">
+   <svg width="34" height="34" data-mark="green-on-dark" style="margin:6px 0 10px"></svg>
    <div class="ms" style="padding:10px;font-size:22px">chevron_right</div>
-   <div style="width:30px;height:1px;background:rgba(0,0,0,.1);margin:4px 0"></div>
-   <div class="ms" style="padding:10px">grid_view</div><div class="ms" style="padding:10px;background:#fff;border-radius:50%">radar</div><div class="ms" style="padding:10px">query_stats</div>
+   <div style="width:30px;height:1px;background:rgba(255,255,255,.18);margin:4px 0"></div>
+   <div class="ms" style="padding:10px">grid_view</div><div class="ms" style="padding:10px;background:#fff;color:#000;border-radius:50%">radar</div><div class="ms" style="padding:10px">query_stats</div>
    <div class="ms" style="padding:10px">groups</div><div class="ms" style="padding:10px">leaderboard</div>
-   <div style="width:30px;height:1px;background:rgba(0,0,0,.1);margin:4px 0"></div>
+   <div style="width:30px;height:1px;background:rgba(255,255,255,.18);margin:4px 0"></div>
    <div class="ms" style="padding:10px">settings</div><div class="ms" style="padding:10px">person</div>
   </div>
  </div>
@@ -202,9 +213,9 @@ section{position:relative;overflow:hidden}
   <div class="radarbg" style="background-image:url(radars/de_mirage.png);opacity:.25"></div>
   <div style="position:relative;background:#fff;color:var(--tx);border-radius:22px;width:300px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.35)">
    <div style="display:flex;align-items:center;gap:10px;padding:12px 14px"><div class="appicon" style="width:32px;height:32px;border-radius:50%;box-shadow:none"><svg width="18" height="18" data-mark="green-on-dark"></svg></div><b style="font-weight:600;font-size:14px">radarlab</b><span class="ms" style="font-size:16px;color:#3F86F2">verified</span></div>
-   <div style="height:300px;background:#0B0D0C url(radars/de_inferno.png) center/cover;position:relative">
+   <div style="height:300px;background:#000 url(radars/de_inferno.png) center/cover;position:relative">
     <div class="glass dark" style="position:absolute;left:14px;right:14px;bottom:14px;border-radius:16px;padding:12px 14px;font-size:13px">
-     <div style="display:flex;justify-content:space-between"><b style="font-weight:500">Round 14 · B site retake</b><span style="color:#A8E6C6">Won</span></div>
+     <div style="display:flex;justify-content:space-between"><b style="font-weight:500">Round 14 · B site retake</b><span style="color:#7FD1AE">Won</span></div>
      <div style="opacity:.7;font-size:12px;margin-top:2px">3 smokes · 2 flashes · 1 molotov · 4 kills</div></div>
    </div>
    <div style="display:flex;gap:14px;padding:12px 14px"><span class="ms" style="color:var(--loss)">favorite</span><span class="ms" style="font-variation-settings:'FILL' 0">chat_bubble</span><span class="ms" style="font-variation-settings:'FILL' 0">send</span></div>
@@ -212,7 +223,7 @@ section{position:relative;overflow:hidden}
  </div>
  <div class="tile">
   <div style="background:#fff;border-radius:22px;width:360px;overflow:hidden;box-shadow:var(--shadow)">
-   <div style="height:110px;background:linear-gradient(135deg,#1FBF75,#0E8A55)"></div>
+   <div style="height:110px;background:linear-gradient(135deg,#0C9762,#08744B)"></div>
    <div style="padding:0 18px 18px">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-30px">
      <div class="appicon" style="width:64px;height:64px;border-radius:50%;border:4px solid #fff;box-shadow:none"><svg width="34" height="34" data-mark="green-on-dark"></svg></div>
@@ -226,8 +237,8 @@ section{position:relative;overflow:hidden}
 </section>
 
 <!-- 10. billboard -->
-<section style="background:#DCDEDB;padding:110px 22px;display:grid;place-items:center;margin-top:6px">
- <div style="width:min(1100px,94vw);aspect-ratio:2.2/1;background:#F4F5F3;border:10px solid #0B0D0C;border-radius:6px;position:relative;overflow:hidden;box-shadow:0 40px 70px rgba(0,0,0,.18)">
+<section style="background:#D1D1D1;padding:110px 22px;display:grid;place-items:center;margin-top:6px">
+ <div style="width:min(1100px,94vw);aspect-ratio:2.2/1;background:#F0F0F0;border:10px solid #000;border-radius:6px;position:relative;overflow:hidden;box-shadow:0 40px 70px rgba(0,0,0,.18)">
   <div style="position:absolute;right:-6%;top:-12%;width:62%;aspect-ratio:1;background:url(radars/de_dust2.png) center/contain no-repeat;transform:rotate(-8deg);filter:drop-shadow(0 30px 40px rgba(0,0,0,.25))"></div>
   <div style="position:absolute;left:6%;top:12%"><svg width="40" height="40" data-mark="green"></svg></div>
   <div style="position:absolute;left:6%;top:36%;font-size:clamp(34px,5.4vw,72px);font-weight:600;letter-spacing:-.03em">RadarLab<sup style="font-size:.3em;font-weight:400">™</sup></div>
@@ -237,24 +248,24 @@ section{position:relative;overflow:hidden}
 </section>
 
 <!-- 11. principles -->
-<section class="sec-pad" style="background:#0B0D0C;color:#fff">
+<section class="sec-pad" style="background:#000;color:#fff">
  <div class="wrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px">
-  <div><div class="caps" style="color:#A8E6C6">01 · Light by default</div><p style="color:#cfd3d0">White cards on smoke grey. The radar is the only dark, busy thing on screen, so the eye goes there first.</p></div>
-  <div><div class="caps" style="color:#A8E6C6">02 · One green</div><p style="color:#cfd3d0">Green marks what is selected, won or live. Black is the action you take. Blue and orange are reserved for CT and T.</p></div>
-  <div><div class="caps" style="color:#A8E6C6">03 · Glass only over the map</div><p style="color:#cfd3d0">Frosted controls float on the radar (playback, layers, zoom), so the map stays visible underneath. Everything else is solid.</p></div>
-  <div><div class="caps" style="color:#A8E6C6">04 · Icons for utility</div><p style="color:#cfd3d0">Smoke, flash, HE, fire, kill and death always use the same icon and colour, in the feed, the legend and on the map.</p></div>
+  <div><div class="caps" style="color:#7FD1AE">01 · Dark map, light frame</div><p style="color:#cfcfcf">The radar sits on a dark stage; everything around it is white and grey. The eye goes to the map first.</p></div>
+  <div><div class="caps" style="color:#7FD1AE">02 · One green</div><p style="color:#CFCFCF">Green marks what is selected, won or live. Black is the action you take. Blue and orange are reserved for CT and T.</p></div>
+  <div><div class="caps" style="color:#7FD1AE">03 · Liquid glass, only over the map</div><p style="color:#cfcfcf">Playback, layers, zoom and legend float on the map as clear glass with a bright rim, so the match stays visible through them. Everything else is solid.</p></div>
+  <div><div class="caps" style="color:#7FD1AE">04 · Icons for utility</div><p style="color:#CFCFCF">Smoke, flash, HE, fire, kill and death always use the same icon and colour, in the feed, the legend and on the map.</p></div>
  </div>
  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:120px;flex-wrap:wrap;gap:20px">
   <div style="font-size:clamp(48px,8vw,120px);font-weight:600;letter-spacing:-.04em;line-height:.9">Radar<br>Lab<sup style="font-size:.2em;font-weight:400">™</sup></div>
-  <a href="index.html" class="cta" style="background:#fff;color:#0B0D0C;text-decoration:none">Open the viewer <span class="ms" style="font-size:18px">arrow_outward</span></a>
+  <a href="index.html" class="cta" style="background:#fff;color:#000;text-decoration:none">Open the viewer <span class="ms" style="font-size:18px">arrow_outward</span></a>
  </div>
 </section>
 
 <script>
-// The mark: a CS crosshair (four rounded bars with a gap) and the planted-bomb dot in the centre.
-const MARK = 'M-3.2-17a3.2 3.2 0 0 1 6.4 0v8.2a3.2 3.2 0 0 1-6.4 0Z M-3.2 8.8a3.2 3.2 0 0 1 6.4 0V17a3.2 3.2 0 0 1-6.4 0Z M-17-3.2h8.2a3.2 3.2 0 0 1 0 6.4H-17a3.2 3.2 0 0 1 0-6.4Z M8.8-3.2H17a3.2 3.2 0 0 1 0 6.4H8.8a3.2 3.2 0 0 1 0-6.4Z';
-const DOT = 'M0-4.6a4.6 4.6 0 1 1 0 9.2a4.6 4.6 0 1 1 0-9.2Z';
-const STYLE = {green: ['#0B0D0C', '#1FBF75'], 'green-on-dark': ['#fff', '#1FBF75'], dark: ['#0B0D0C', '#fff'], ghost: ['#E4E6E3', '#E4E6E3']};
+// The mark: squared crosshair bars, a broken radar ring, and a green pixel at the centre.
+const MARK = 'M-1 -19.5H1a0.8 0.8 0 0 1 0.8 0.8V-7.8a0.8 0.8 0 0 1 -0.8 0.8H-1a0.8 0.8 0 0 1 -0.8 -0.8V-18.7a0.8 0.8 0 0 1 0.8 -0.8Z M-1 7H1a0.8 0.8 0 0 1 0.8 0.8V18.7a0.8 0.8 0 0 1 -0.8 0.8H-1a0.8 0.8 0 0 1 -0.8 -0.8V7.8a0.8 0.8 0 0 1 0.8 -0.8Z M-18.7 -1.8H-7.8a0.8 0.8 0 0 1 0.8 0.8V1a0.8 0.8 0 0 1 -0.8 0.8H-18.7a0.8 0.8 0 0 1 -0.8 -0.8V-1a0.8 0.8 0 0 1 0.8 -0.8Z M7.8 -1.8H18.7a0.8 0.8 0 0 1 0.8 0.8V1a0.8 0.8 0 0 1 -0.8 0.8H7.8a0.8 0.8 0 0 1 -0.8 -0.8V-1a0.8 0.8 0 0 1 0.8 -0.8Z M15.02 6.07A16.2 16.2 0 0 1 6.07 15.02L5.24 12.98A14 14 0 0 0 12.98 5.24Z M-6.07 15.02A16.2 16.2 0 0 1 -15.02 6.07L-12.98 5.24A14 14 0 0 0 -5.24 12.98Z M-15.02 -6.07A16.2 16.2 0 0 1 -6.07 -15.02L-5.24 -12.98A14 14 0 0 0 -12.98 -5.24Z M6.07 -15.02A16.2 16.2 0 0 1 15.02 -6.07L12.98 -5.24A14 14 0 0 0 5.24 -12.98Z';
+const DOT = 'M-1.8 -2.8H1.8a1 1 0 0 1 1 1V1.8a1 1 0 0 1 -1 1H-1.8a1 1 0 0 1 -1 -1V-1.8a1 1 0 0 1 1 -1Z';
+const STYLE = {green: ['#000', '#0C9762'], 'green-on-dark': ['#fff', '#0C9762'], dark: ['#000', '#fff'], ghost: ['#D9D9D9', '#D9D9D9']};
 document.querySelectorAll('svg[data-mark]').forEach(s => {
   const [bars, dot] = STYLE[s.dataset.mark] || STYLE.green;
   s.setAttribute('viewBox', '-21 -21 42 42');
@@ -262,10 +273,10 @@ document.querySelectorAll('svg[data-mark]').forEach(s => {
 });
 document.querySelectorAll('path[data-mark-path]').forEach(p => p.setAttribute('d', MARK + ' ' + DOT));
 // icon set
-const ICONS = [['cloud', 'Smoke', '#8b918d'], ['flare', 'Flash', '#d4b300'], ['explosion', 'HE', '#ef6b3b'], ['local_fire_department', 'Molotov', '#ef8a2b'],
-  ['graphic_eq', 'Decoy', '#8b918d'], ['bomb', 'Bomb', '#E5484D'], ['my_location', 'Kill', '#1FBF75'], ['skull', 'Death', '#E5484D'],
-  ['shield', 'Defuse', '#3F86F2'], ['route', 'Route', '#3a3f3c'], ['payments', 'Economy', '#3a3f3c'], ['timer', 'Clock', '#3a3f3c']];
-document.getElementById('icons').innerHTML = ICONS.map(([n, l, c]) => `<div class="glass" title="${l}"><span class="ms" style="color:${c};font-size:28px">${n}</span></div>`).join('');
+const ICONS = [['cloud', 'Smoke', '#8A8A8A'], ['flare', 'Flash', '#d4b300'], ['explosion', 'HE', '#ef6b3b'], ['local_fire_department', 'Molotov', '#ef8a2b'],
+  ['graphic_eq', 'Decoy', '#8A8A8A'], ['bomb', 'Bomb', '#E5484D'], ['my_location', 'Kill', '#0C9762'], ['skull', 'Death', '#E5484D'],
+  ['shield', 'Defuse', '#3F86F2'], ['route', 'Route', '#333'], ['payments', 'Economy', '#333'], ['timer', 'Clock', '#333']];
+document.getElementById('icons').innerHTML = ICONS.map(([n, l, c]) => `<div title="${l}"><span class="ms" style="color:${c};font-size:28px">${n}</span></div>`).join('');
 // scale the live viewer into the device frames
 function fit() {
   for (const [id, w] of [['lap', 1512], ['ph', 390]]) {
