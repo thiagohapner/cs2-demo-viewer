@@ -1,0 +1,12 @@
+<!-- @dsCard group="Map" height=400 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview col"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div', { className: 'rl-on-stage', style: { padding: 20, flex: '1 1 100%', flex: '1 1 100%', padding: '40px 32px', minHeight: 180, display: 'flex', alignItems: 'flex-end' } }, h(R.MapTitle, { name: 'Dust2', caption: 'de_dust2 · 30 rounds · Mirage next' })), h('div', { className: 'rl-on-stage', style: { padding: 20, flex: '1 1 100%', flex: '1 1 100%', padding: '20px 32px' } }, h(R.MapTitle, { name: 'Inferno', size: 'l', as: 'h2' }))));
+</script>
+</body>
+</html>

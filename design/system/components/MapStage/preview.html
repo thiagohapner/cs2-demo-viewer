@@ -16,6 +16,14 @@
         pos(16, 16, h(R.Glass, { surface: 'stage', style: { width: 168, borderRadius: 18, padding: 18 } }, h(R.StatTile, { label: 'Kills', value: '18', delta: 3, compact: true, bars: [2, 3, 1, 4, 2, 5, 3, 2], highlight: 5 }))),
         h('div', { style: { position: 'absolute', right: 16, top: 16 } }, h(R.Glass, { surface: 'stage-light', style: { width: 170, borderRadius: 14, display: 'grid', gap: 6, font: '500 13px/18px var(--font-text)' } }, h('div', { className: 'rl-eyebrow' }, 'Round 14'), h('div', { style: { display: 'flex', justifyContent: 'space-between' } }, 'Buy', h('b', null, 'Full')), h('div', { style: { display: 'flex', justifyContent: 'space-between' } }, 'Alive', h('b', null, '4 v 3')))),
         pos(380, 150, h(R.GameIcon, { name: 'smoke', chip: true })), pos(520, 260, h(R.GameIcon, { name: 'fire', chip: true })), pos(450, 110, h(R.GameIcon, { name: 'kill', chip: true })),
+        h('svg', { style: { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' }, 'aria-hidden': true },
+          h('rect', { x: 498, y: 236, width: 96, height: 76, rx: 4, style: { fill: 'var(--site-tint)' } }),
+          h('text', { x: 506, y: 252, style: { fill: 'var(--ink-on-stage-bare)', font: '600 12px var(--font-display)' } }, 'B'),
+          h('path', { d: 'M366 306 C 392 330, 430 334, 466 300', style: { fill: 'none', stroke: 'var(--path-ct)', strokeWidth: 1.5, strokeLinecap: 'round' } }),
+          h('path', { d: 'M606 216 C 596 256, 566 284, 506 326', style: { fill: 'none', stroke: 'var(--path-t)', strokeWidth: 1.5, strokeLinecap: 'round' } }),
+          h('path', { d: 'M566 186 C 546 160, 520 146, 476 140', style: { fill: 'none', stroke: 'var(--path-t)', strokeWidth: 1.5, strokeLinecap: 'round' } }),
+          h('path', { d: 'M336 236 C 360 200, 410 186, 462 126', style: { fill: 'none', stroke: 'var(--path-focus)', strokeWidth: 2.5, strokeLinecap: 'round' } })),
+        h('div', { style: { position: 'absolute', left: 24, top: 236 } }, h(R.MapTitle, { name: 'Dust2', size: 'l', caption: '30 rounds', as: 'div' })),
         dot('ct', 330, 230), dot('ct', 360, 300), dot('t', 560, 180), dot('t', 600, 210), dot('t', 500, 320),
         h('div', { style: { position: 'absolute', left: 16, right: 16, bottom: 16 } }, h(R.PlaybackBar, { round: 14, time: '1:12', progress: 0.38, playing: true, rounds: ['ct','t','t','ct','ct','t','ct','ct','t','t','t','ct','t','t','ct','ct','t','ct','t','ct','ct','t','t','ct'] })));
     })());

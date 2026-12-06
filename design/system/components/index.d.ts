@@ -18,7 +18,7 @@ export interface CardProps extends Children { title?: React.ReactNode; eyebrow?:
 export declare function Card(props: CardProps): React.ReactElement;
 export interface GlassProps extends Children { surface?: 'page' | 'stage' | 'stage-light'; strong?: boolean; shape?: 'panel' | 'pill'; as?: string; className?: string; style?: React.CSSProperties }
 export declare function Glass(props: GlassProps): React.ReactElement;
-export interface StatTileProps extends Children { label: React.ReactNode; value: React.ReactNode; delta?: number | string; icon?: string; gameIcon?: boolean; bars?: number[]; highlight?: number; reflect?: boolean | number[]; compact?: boolean; action?: React.ReactNode; className?: string }
+export interface StatTileProps extends Children { label: React.ReactNode; value: React.ReactNode; delta?: number | string; icon?: string; gameIcon?: boolean; bars?: number[]; highlight?: number; reflect?: boolean | number[]; compact?: boolean; dim?: boolean; action?: React.ReactNode; className?: string }
 export declare function StatTile(props: StatTileProps): React.ReactElement;
 export interface TickBarsProps { values: number[]; highlight?: number; reflect?: boolean | number[]; height?: number; label?: string; className?: string }
 export declare function TickBars(props: TickBarsProps): React.ReactElement;
@@ -39,9 +39,15 @@ export interface GameIconProps { name: GameIconName; set?: 'panel' | 'map'; chip
 export declare function GameIcon(props: GameIconProps): React.ReactElement;
 export interface IconProps { name: string; size?: number; label?: string; className?: string }
 export declare function Icon(props: IconProps): React.ReactElement;
-/** The map stage: sage-grey gradient, the radar in greyscale, and an overlay for glass controls positioned by the consumer. */
+/** The map stage: the stage gradient (pale sage in light theme, slate in dark), the radar in greyscale, and an overlay for glass controls positioned by the consumer. */
 export interface MapStageProps { src?: string; alt?: string; height?: number | string; mapInset?: string; style?: React.CSSProperties; className?: string; children?: React.ReactNode }
 export declare function MapStage(props: MapStageProps): React.ReactElement;
+/** A formatted number with its secondary part dimmed: decimals and units, and money after the thousands. Times and plain counts stay whole. */
+export interface NumProps { value: React.ReactNode; dim?: boolean; className?: string }
+export declare function Num(props: NumProps): React.ReactElement;
+/** The map name set large and light directly on the bare stage, with an optional caption. */
+export interface MapTitleProps { name: string; caption?: React.ReactNode; size?: 'xl' | 'l'; as?: 'h1' | 'h2' | 'div'; style?: React.CSSProperties; className?: string }
+export declare function MapTitle(props: MapTitleProps): React.ReactElement;
 export interface LogoProps { size?: number; tone?: 'ink' | 'inverse'; wordmark?: boolean; className?: string }
 export declare function Logo(props: LogoProps): React.ReactElement;
-declare global { interface Window { RadarLab: { Button: typeof Button; IconButton: typeof IconButton; Segmented: typeof Segmented; Tag: typeof Tag; Card: typeof Card; Glass: typeof Glass; StatTile: typeof StatTile; TickBars: typeof TickBars; Meter: typeof Meter; Ring: typeof Ring; PlayerRow: typeof PlayerRow; EventItem: typeof EventItem; PlaybackBar: typeof PlaybackBar; DataTable: typeof DataTable; GameIcon: typeof GameIcon; Icon: typeof Icon; Logo: typeof Logo; MapStage: typeof MapStage; icons: { panel: string[]; map: string[] } } } }
+declare global { interface Window { RadarLab: { Button: typeof Button; IconButton: typeof IconButton; Segmented: typeof Segmented; Tag: typeof Tag; Card: typeof Card; Glass: typeof Glass; StatTile: typeof StatTile; TickBars: typeof TickBars; Meter: typeof Meter; Ring: typeof Ring; PlayerRow: typeof PlayerRow; EventItem: typeof EventItem; PlaybackBar: typeof PlaybackBar; DataTable: typeof DataTable; GameIcon: typeof GameIcon; Icon: typeof Icon; Logo: typeof Logo; MapStage: typeof MapStage; MapTitle: typeof MapTitle; Num: typeof Num; dimParts: (value: string) => [string, string] | null; icons: { panel: string[]; map: string[] } } } }

@@ -189,8 +189,8 @@
   },
   "lastChange": {
     "by": "thiagohapner",
-    "at": "2026-12-06T11:53:19.290Z",
+    "at": "2026-12-06T12:29:38.168Z",
     "via": "Claude Code",
-    "note": "Tighter corners (cards 18px), lighter stage like the golf reference, light theme default"
+    "note": "Dark map stage (slate, dark radar relief, path tokens), dimmed secondary digits in big numbers, light sentence-case map title"
   }
 }

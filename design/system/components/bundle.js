@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"RadarLab","components":[{"name":"Button"},{"name":"IconButton"},{"name":"Segmented"},{"name":"Tag"},{"name":"Card"},{"name":"Glass"},{"name":"StatTile"},{"name":"TickBars"},{"name":"Meter"},{"name":"Ring"},{"name":"PlayerRow"},{"name":"EventItem"},{"name":"PlaybackBar"},{"name":"DataTable"},{"name":"GameIcon"},{"name":"Icon"},{"name":"Logo"},{"name":"MapStage"}]} */
+/* @ds-bundle: {"format":4,"namespace":"RadarLab","components":[{"name":"Button"},{"name":"IconButton"},{"name":"Segmented"},{"name":"Tag"},{"name":"Card"},{"name":"Glass"},{"name":"StatTile"},{"name":"TickBars"},{"name":"Meter"},{"name":"Ring"},{"name":"PlayerRow"},{"name":"EventItem"},{"name":"PlaybackBar"},{"name":"DataTable"},{"name":"GameIcon"},{"name":"Icon"},{"name":"Logo"},{"name":"MapStage"},{"name":"MapTitle"}]} */
 (function () {
   var React = window.React, h = React.createElement;
   function cx() { return Array.prototype.filter.call(arguments, Boolean).join(' '); }
@@ -71,7 +71,7 @@
     var down = typeof d === 'string' ? d.charAt(0) === '-' : d < 0;
     return h('div', { className: cx('rl-stat', p.compact && 'compact', p.className) },
       h('div', { className: 'rl-stat-hd' }, h('span', { className: 'lbl' }, p.icon && (p.gameIcon ? h(GameIcon, { name: p.icon, size: 16 }) : h(Icon, { name: p.icon, size: 16 })), p.label), p.action),
-      h('div', { className: 'rl-stat-v' }, p.value, d != null && h('sup', { className: down ? 'down' : undefined }, (typeof d === 'number' && d > 0 ? '+' : '') + d)),
+      h('div', { className: 'rl-stat-v' }, typeof p.value === 'string' ? h(Num, { value: p.value, dim: p.dim }) : p.value, d != null && h('sup', { className: down ? 'down' : undefined }, (typeof d === 'number' && d > 0 ? '+' : '') + d)),
       p.bars && h(TickBars, { values: p.bars, highlight: p.highlight, reflect: p.reflect, height: p.compact ? 28 : 48 }),
       p.children);
   }
@@ -126,6 +126,24 @@
           cols.map(function (c) { var v = r[c.key]; return h('td', { key: c.key, className: c.numeric ? 'n' : undefined }, c.render ? c.render(v, r) : v); }));
       })));
   }
+  // Split a formatted number into its strong part and the part to dim:
+  // decimals and units ("78.3%" -> 78 | .3%, "71%" -> 71 | %), money after the thousands ("$4,350" -> $4 | ,350).
+  // Times ("0:14") and plain counts ("8,574") stay whole.
+  function dimParts(v) {
+    if (typeof v !== 'string' || v.indexOf(':') >= 0) return null;
+    var i;
+    if (v.charAt(0) === '$') { i = v.indexOf(','); if (i < 0) i = v.indexOf('.'); }
+    else { i = v.indexOf('.'); if (i < 0) { i = v.length; while (i > 0 && '0123456789'.indexOf(v.charAt(i - 1)) < 0) i--; } }
+    if (i <= 0 || i >= v.length) return null;
+    return [v.slice(0, i), v.slice(i)];
+  }
+  function Num(p) {
+    var parts = p.dim === false ? null : dimParts(String(p.value));
+    return h('span', { className: cx('rl-num', p.className) }, parts ? [parts[0], h('span', { key: 'd', className: 'rl-dim' }, parts[1])] : p.value);
+  }
+  function MapTitle(p) {
+    return h(p.as || 'h1', { className: cx('rl-map-title', p.size === 'l' && 'l', p.className), style: p.style }, p.name, p.caption && h('small', null, p.caption));
+  }
   function MapStage(p) {
     return h('div', { className: cx('rl-map', p.className), style: Object.assign({ height: p.height || 420 }, p.style) },
       p.src && h('div', { className: 'rl-map-frame', style: p.mapInset != null ? { inset: p.mapInset } : undefined }, h('img', { className: 'rl-map-img', src: p.src, alt: p.alt || 'Radar' })),
@@ -141,7 +159,7 @@
 
   window.RadarLab = Object.assign(window.RadarLab || {}, {
     Button: Button, IconButton: IconButton, Segmented: Segmented, Tag: Tag, Card: Card, Glass: Glass, StatTile: StatTile, TickBars: TickBars,
-    Meter: Meter, Ring: Ring, PlayerRow: PlayerRow, EventItem: EventItem, PlaybackBar: PlaybackBar, DataTable: DataTable, GameIcon: GameIcon, Icon: Icon, Logo: Logo, MapStage: MapStage,
+    Meter: Meter, Ring: Ring, PlayerRow: PlayerRow, EventItem: EventItem, PlaybackBar: PlaybackBar, DataTable: DataTable, GameIcon: GameIcon, Icon: Icon, Logo: Logo, MapStage: MapStage, MapTitle: MapTitle, Num: Num, dimParts: dimParts,
     icons: { panel: Object.keys(PANEL), map: Object.keys(MAP) }
   });
 })();

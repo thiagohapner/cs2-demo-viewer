@@ -1,4 +1,4 @@
-/* RadarLab tokens as CSS variables. Generated from tokens.json; do not edit by hand.
+/* RadarLab tokens as CSS variables. Generated from tokens.json by design/build_tokens.py; do not edit by hand.
    Light is the default theme; set data-theme="dark" on <html> for dark. */
 :root, [data-theme="light"] {
   --green-spring: #05dc80;
@@ -8,10 +8,12 @@
   --grey-mist: #e3e3e3;
   --grey-silver: #d1d1d1;
   --grey-steel: #bdbdbd;
-  --grey-graphite: #1c1c1c;
+  --grey-graphite: #171a19;
   --grey-sage: #d3d6d2;
   --grey-sage-light: #e6e8e5;
   --grey-sage-deep: #bec2bd;
+  --grey-coal: #1a1d1c;
+  --grey-slate: #121514;
   --night: #0a0b0b;
   --white: #ffffff;
   --black: #000000;
@@ -26,11 +28,13 @@
   --line-strong: var(--grey-steel);
   --ink: var(--black);
   --ink-muted: #5c5c5c;
+  --ink-dim: #767676;
   --ink-faint: #8a8a8a;
   --ink-inverse: var(--white);
   --ink-on-stage: #ffffff;
   --ink-on-stage-bare: var(--black);
-  --ink-on-stage-muted: rgba(255,255,255,0.72);
+  --ink-on-stage-muted: rgba(255,255,255,0.76);
+  --ink-on-stage-dim: rgba(255,255,255,0.55);
   --ink-on-stage-glass-light: var(--black);
   --action: var(--black);
   --action-hover: #262626;
@@ -62,6 +66,10 @@
   --util-bomb: var(--danger);
   --util-kill: var(--accent);
   --util-death: var(--danger);
+  --path-focus: var(--green-deep);
+  --path-ct: rgba(63,134,242,0.5);
+  --path-t: rgba(232,160,58,0.5);
+  --site-tint: rgba(0,0,0,0.06);
   --shadow-card: 0 1px 2px rgba(0,0,0,0.04), 0 10px 28px rgba(0,0,0,0.06);
   --shadow-glass: inset 0 1px 1px rgba(255,255,255,0.95), inset 0 -1px 1px rgba(255,255,255,0.35), 0 0 0 0.5px rgba(0,0,0,0.05), 0 14px 34px rgba(0,0,0,0.12);
   --shadow-glass-stage: inset 0 1px 1px rgba(255,255,255,0.50), inset 0 -1px 1px rgba(255,255,255,0.12), 0 12px 30px rgba(0,0,0,0.16), 0 2px 6px rgba(0,0,0,0.10);
@@ -74,29 +82,33 @@
   --grey-mist: #e3e3e3;
   --grey-silver: #d1d1d1;
   --grey-steel: #bdbdbd;
-  --grey-graphite: #1c1c1c;
+  --grey-graphite: #171a19;
   --grey-sage: #d3d6d2;
   --grey-sage-light: #e6e8e5;
   --grey-sage-deep: #bec2bd;
+  --grey-coal: #1a1d1c;
+  --grey-slate: #121514;
   --night: #0a0b0b;
   --white: #ffffff;
   --black: #000000;
-  --surface-page: #0e0e0e;
+  --surface-page: #0c0e0d;
   --surface-raised: var(--grey-graphite);
-  --surface-sunken: #2a2a2a;
-  --surface-stage: var(--grey-sage);
-  --stage-light: var(--grey-sage-light);
-  --stage-deep: var(--grey-sage-deep);
+  --surface-sunken: #222624;
+  --surface-stage: var(--grey-slate);
+  --stage-light: var(--grey-coal);
+  --stage-deep: var(--night);
   --surface-inverse: #f3f5f6;
-  --line: #2c2c2c;
-  --line-strong: #4a4a4a;
+  --line: #272b29;
+  --line-strong: #434846;
   --ink: #f3f5f6;
   --ink-muted: #a3a3a3;
+  --ink-dim: #7f8381;
   --ink-faint: #6b6b6b;
   --ink-inverse: var(--black);
   --ink-on-stage: #ffffff;
-  --ink-on-stage-bare: var(--black);
-  --ink-on-stage-muted: rgba(255,255,255,0.72);
+  --ink-on-stage-bare: #f3f5f6;
+  --ink-on-stage-muted: rgba(255,255,255,0.76);
+  --ink-on-stage-dim: rgba(255,255,255,0.55);
   --ink-on-stage-glass-light: var(--black);
   --action: #ffffff;
   --action-hover: #dcdfe0;
@@ -107,7 +119,7 @@
   --accent-soft: var(--green-night);
   --accent-stage: var(--green-spring);
   --focus: var(--accent-ink);
-  --focus-stage: var(--black);
+  --focus-stage: #ffffff;
   --ct: #3f86f2;
   --ct-ink: #7fb0ff;
   --t: #e8a03a;
@@ -116,9 +128,9 @@
   --danger-ink: #ff7a7a;
   --glass-fill: rgba(24,25,25,0.55);
   --glass-rim: rgba(255,255,255,0.32);
-  --glass-stage: rgba(38,41,39,0.70);
-  --glass-stage-light: rgba(242,243,241,0.74);
-  --glass-stage-rim: rgba(255,255,255,0.45);
+  --glass-stage: rgba(58,63,61,0.62);
+  --glass-stage-light: rgba(236,238,235,0.90);
+  --glass-stage-rim: rgba(255,255,255,0.30);
   --glass-stage-active: rgba(255,255,255,0.92);
   --util-smoke: #a3a3a3;
   --util-flash: #e0b800;
@@ -128,9 +140,13 @@
   --util-bomb: var(--danger);
   --util-kill: var(--accent-stage);
   --util-death: var(--danger);
+  --path-focus: var(--green-spring);
+  --path-ct: rgba(63,134,242,0.55);
+  --path-t: rgba(232,160,58,0.55);
+  --site-tint: rgba(255,255,255,0.05);
   --shadow-card: 0 1px 2px rgba(0,0,0,0.40), 0 12px 32px rgba(0,0,0,0.35);
   --shadow-glass: inset 0 1px 1px rgba(255,255,255,0.32), inset 0 -1px 1px rgba(255,255,255,0.08), 0 0 0 0.5px rgba(255,255,255,0.06), 0 14px 34px rgba(0,0,0,0.45);
-  --shadow-glass-stage: inset 0 1px 1px rgba(255,255,255,0.50), inset 0 -1px 1px rgba(255,255,255,0.12), 0 12px 30px rgba(0,0,0,0.16), 0 2px 6px rgba(0,0,0,0.10);
+  --shadow-glass-stage: inset 0 1px 1px rgba(255,255,255,0.24), inset 0 -1px 1px rgba(255,255,255,0.06), 0 0 0 0.5px rgba(255,255,255,0.10), 0 16px 36px rgba(0,0,0,0.55), 0 2px 6px rgba(0,0,0,0.35);
 }
 :root {
   --space-1: 4px;
@@ -157,6 +173,10 @@
   --map-blend: luminosity;
   --map-opacity: 0.9;
   --map-shadow: drop-shadow(0 24px 40px rgba(0,0,0,0.28));
+  --map-filter-dark: grayscale(1) brightness(0.62) contrast(0.9);
+  --map-blend-dark: luminosity;
+  --map-opacity-dark: 0.7;
+  --map-shadow-dark: drop-shadow(0 24px 48px rgba(0,0,0,0.6));
   --font-display: "Red Hat Display", ui-sans-serif, system-ui, sans-serif;
   --font-text: "Red Hat Text", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Red Hat Mono", ui-monospace, monospace;

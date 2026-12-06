@@ -203,3 +203,19 @@ body { margin: 0; background: var(--surface-page); color: var(--ink); font: 400 
 .rl-logo .wm { font: 600 20px/1 var(--font-display); letter-spacing: -.03em; }
 .rl-logo .wm sup { font-size: .32em; font-weight: 400; vertical-align: top; position: relative; top: -.2em; margin-left: .08em; }
 .rl-logo.inverse { color: #fff; }
+
+/* Dark theme map stage: only colours and shadows can be themed in tokens.json, so the radar treatment swaps to its -dark tokens here. */
+[data-theme="dark"] { --map-filter: var(--map-filter-dark); --map-blend: var(--map-blend-dark); --map-opacity: var(--map-opacity-dark); --map-shadow: var(--map-shadow-dark); }
+[data-theme="dark"] .rl-btn.stage:hover, [data-theme="dark"] .rl-ibtn.stage:hover { background: rgba(78,84,82,0.72); }
+[data-theme="dark"] .rl-on-stage .rl-ring .val { stroke: var(--accent-stage); }
+
+/* Numbers with a dimmed secondary part (Num, StatTile): decimals, units, money after the thousands. */
+.rl-num { font-variant-numeric: tabular-nums; }
+.rl-dim { color: var(--ink-dim); }
+.rl-glass.stage .rl-dim { color: var(--ink-on-stage-dim); }
+.rl-glass.stage-light .rl-dim { color: #6b6b6b; }
+
+/* The map title: large, light, sentence case, directly on the bare stage. */
+.rl-map-title { margin: 0; font: 300 96px/0.92 var(--font-display); letter-spacing: -0.04em; color: var(--ink-on-stage-bare); }
+.rl-map-title.l { font-size: 56px; line-height: 1; letter-spacing: -0.035em; }
+.rl-map-title small { display: block; margin: var(--space-2) 0 0 3px; font: 500 13px/18px var(--font-text); letter-spacing: 0; color: var(--ink-muted); }

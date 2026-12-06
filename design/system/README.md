@@ -1,20 +1,21 @@
-RadarLab is a CS2 demo viewer and analysis tool for players who want to see what really happened in a match, not just the scoreboard. The look is a calm, pale, almost architectural world: the radar floats in greyscale on a light sage-grey stage, glass widgets sit over it, and solid cards below hold the match details and filters. Colour is rare and always means something: one green for what is live, selected or won, blue and orange for the two sides, a colour per grenade.
+RadarLab is a CS2 demo viewer and analysis tool for players who want to see what really happened in a match, not just the scoreboard. The look is a calm, almost architectural world: the radar floats in greyscale on the stage (pale sage in light theme, near-black slate in dark), glass widgets sit over it, and solid cards below hold the match details and filters. Colour is rare and always means something: one green for what is live, selected or won, blue and orange for the two sides, a colour per grenade.
 
 ## Principles
 
-1. **Pale stage, solid frame.** The radar sits in greyscale on the light sage `surface-stage` (`MapStage`), the same in both themes. Below it, `surface-page` holds filters and match cards on `surface-raised`. Light is the default theme; dark gives the black band of the Orion reference.
+1. **Grey stage, solid frame.** The radar sits in greyscale on `surface-stage` (`MapStage`, full-screen in the viewer): pale sage in light theme, near-black slate in dark. Below it, `surface-page` holds filters and match cards on `surface-raised`; in dark theme the page continues from the stage without a seam. Light is the default theme.
 2. **One green.** `accent` marks what is selected, won, live or measured. It is a fill and a signal, never a button. Blue (`ct`) and orange (`t`) are reserved for the two sides.
 3. **One solid pill is the action.** The primary action is a solid pill: white with black text in dark theme and on the stage (Search, Play), black with white text in light theme (`action`). One per view.
 4. **Glass floats on the stage, everything else is solid.** Widgets over the map are smoked glass (`Glass surface="stage"`, white text); one panel at a time may be pale frosted glass (`surface="stage-light"`, black text). Cards, tables and lists below the stage are solid `surface-raised`.
-5. **Numbers are the content.** Big, calm figures in `stat-xl`, small context beside them (a `+37` delta, a tick chart, a ring). No chart junk.
+5. **Numbers are the content.** Big, calm figures in `stat-xl`, small context beside them (a `+37` delta, a tick chart, a ring). The less important part of a figure is dimmed so the eye lands on what matters. No chart junk.
 
 ## Content fundamentals
 
 - **Voice:** direct, plain, a little dry, like a good analyst talking to a teammate. Short sentences, no hype, no exclamation marks, no emoji.
 - **Person:** speak to the player as "you"; RadarLab never says "we" in the product.
-- **Casing:** sentence case for buttons, titles and labels ("Add match", "Utility thrown"). Capitals only in `display-xl`/`display-l` titles (map names, hero words) and `eyebrow` labels.
+- **Casing:** sentence case everywhere: buttons, titles, labels and the big display titles ("Add match", "Utility thrown", "Dust2"). Capitals only in `eyebrow` labels and table headers.
 - **CS2 terms as players say them:** CT and T, HE, molotov, flash, smoke, decoy, C4, ADR, KAST, K/D, eco, force, retake, entry. Map names as `de_dust2` in data, "Dust2" in prose.
 - **Numbers:** tabular figures; `0:14` for round time, `R07` for round numbers in data, `60%` without a space, thousands with a comma (`8,574`).
+- **Dimmed secondary part:** in big figures, decimals and units are dimmed ("78**.3%**", "1**.24**", "71**%**") and money is dimmed after the thousands ("$4**,350**"). Times ("0:14") and plain counts ("8,574") stay whole. Use `Num` (or `<span class="rl-dim">`); the dimmed part is `ink-dim`, or `ink-on-stage-dim` on smoked glass. Only on figures 24px and up, where 3:1 is enough; smaller numbers stay whole.
 - **Real copy, for reference:** "Read the round. Not the scoreboard." · "Every path, every grenade, every trade, replayed on the radar, in one view." · "Watch every round with radar precision and tick-level detail." · Buttons: "Add match", "Open the viewer", "Search".
 
 ## Colour
@@ -24,13 +25,15 @@ RadarLab is a CS2 demo viewer and analysis tool for players who want to see what
 - Accent fills (`accent`, text on it `on-accent`, always black): meter fill, progress, the highlighted tick bar, the "selected" chip. Green as text or icon uses `accent-ink`. Selected rows tint `accent-soft`.
 - Sides: `ct`/`t` for fills (dots, rings, round markers), `ct-ink`/`t-ink` when the side colour is text on a light or dark surface.
 - Results: wins use `accent`, losses `danger` (`danger-ink` as text). Always pair with a word or icon ("Won", "Lost", kill or death icon): green and red are never told apart by hue alone.
-- The map stage: a gradient `stage-light` → `surface-stage` → `stage-deep` (sage grey), the radar in greyscale on it (`map-filter`, `map-blend`, `map-opacity`, `map-shadow`). White text and green go on smoked stage glass (`glass-stage` with `ink-on-stage`, `ink-on-stage-muted`, `accent-stage`); black text goes on frosted glass (`glass-stage-light`, `ink-on-stage-glass-light`) or directly on the bare stage (`ink-on-stage-bare`: map name, callouts, distance labels). CT/T dots and `util-*` chips sit directly on the map. Focus on the stage is `focus-stage` (black).
+- The map stage: a gradient `stage-light` → `surface-stage` → `stage-deep`: pale sage in light theme, near-black slate in dark. The radar bleed and vignette use the same tokens. The radar is greyscale on it (`map-filter`, `map-blend`, `map-opacity`, `map-shadow`; dark theme swaps in the `-dark` variants for dark, low-contrast relief).
+- On the stage, white text and green go on smoked glass (`glass-stage` with `ink-on-stage`, `ink-on-stage-muted`, `accent-stage`); black text goes on frosted glass (`glass-stage-light`, `ink-on-stage-glass-light`). Text directly on the bare stage (the map title, callouts, distance labels) is `ink-on-stage-bare`: black in light theme, near-white in dark. Focus on the stage is `focus-stage`.
+- **Colour on the stage only where it matters.** The map stays grey. The selected player's path is `path-focus` (2.5px, the one bright line); other paths are `path-ct` / `path-t` at half strength (1.5px). CT/T dots, `util-*` chips, kills and deaths are at full strength. A bombsite may get the neutral `site-tint`.
 - The brand palette, for brand moments (cover, social, marketing): `green-spring`, `green-field`, `green-deep`, `green-night`, `grey-sage`, `grey-mist`, `grey-silver`, `grey-graphite`, `black`. A spring-to-night gradient (`green-spring` → `green-deep` → `green-night`) is allowed on brand surfaces only, never in the product UI.
 
 ## Type
 
 - Three Red Hat families from Google Fonts: **Red Hat Display** (`display`) for titles and big numbers, **Red Hat Text** (`text`) for interface copy, **Red Hat Mono** (`mono`) for data, timestamps and eyebrows.
-- `display-xl` and `display-l` are set in capitals with tight tracking, one per screen.
+- `display-xl` and `display-l` are light (300) with tight tracking, in sentence case: calm and editorial. One display title per screen, usually the map name on the bare stage (`MapTitle`).
 - Card titles are `title`; body is `body`; small UI is `label`; metadata is `caption`.
 - Numbers: `stat-xl` for the one figure that matters on a tile, `stat` for supporting ones; always `font-variant-numeric: tabular-nums`.
 - Eyebrows and table headers: `eyebrow`, uppercase, `ink-muted`.
