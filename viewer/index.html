@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PeekScope · CS2 demo viewer</title>
+<title>RadarLab · CS2 demo viewer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block" rel="stylesheet">
 <style>
-/* PeekScope design tokens: see brand.html */
+/* RadarLab design tokens: see brand.html */
 :root{--bg:#EDEEEC;--card:#FFFFFF;--soft:#F4F5F3;--line:#E4E6E3;--tx:#0B0D0C;--mut:#6E746F;--mut2:#A2A7A3;
  --acc:#1FBF75;--acc-d:#0E8A55;--mint:#A8E6C6;--black:#0B0D0C;--ct:#3F86F2;--t:#D98A1E;--win:#14A866;--loss:#E5484D;
  --r:26px;--r2:18px;--shadow:0 1px 2px rgba(11,13,12,.04),0 10px 28px rgba(11,13,12,.06);
@@ -113,7 +113,7 @@ body.dragging .dropzone{display:grid}
  .panels{grid-template-columns:minmax(0,1fr);padding:12px 12px 0;gap:12px}.below{padding:12px 12px 40px;gap:12px}}
 </style></head><body>
 <header class="top">
-  <a class="brand" href="brand.html" title="Brand & UI"><svg width="30" height="30" viewBox="-21 -21 42 42" aria-hidden="true"><path fill="#0B0D0C" d="M-3.2-17a3.2 3.2 0 0 1 6.4 0v8.2a3.2 3.2 0 0 1-6.4 0Z M-3.2 8.8a3.2 3.2 0 0 1 6.4 0V17a3.2 3.2 0 0 1-6.4 0Z M-17-3.2h8.2a3.2 3.2 0 0 1 0 6.4H-17a3.2 3.2 0 0 1 0-6.4Z M8.8-3.2H17a3.2 3.2 0 0 1 0 6.4H8.8a3.2 3.2 0 0 1 0-6.4Z"/><circle r="4.6" fill="#1FBF75"/></svg>PeekScope</a>
+  <a class="brand" href="brand.html" title="Brand & UI"><svg width="30" height="30" viewBox="-21 -21 42 42" aria-hidden="true"><path fill="#0B0D0C" d="M-3.2-17a3.2 3.2 0 0 1 6.4 0v8.2a3.2 3.2 0 0 1-6.4 0Z M-3.2 8.8a3.2 3.2 0 0 1 6.4 0V17a3.2 3.2 0 0 1-6.4 0Z M-17-3.2h8.2a3.2 3.2 0 0 1 0 6.4H-17a3.2 3.2 0 0 1 0-6.4Z M8.8-3.2H17a3.2 3.2 0 0 1 0 6.4H8.8a3.2 3.2 0 0 1 0-6.4Z"/><circle r="4.6" fill="#1FBF75"/></svg>RadarLab</a>
   <nav class="seg" id="topnav"></nav>
   <div class="topr"><button class="cta" id="addmatch" onclick="chooseDemos()" title="Pick .dem files (or drop them anywhere on the page)"><span class="ms">add</span>Add match</button></div>
 </header>
@@ -366,7 +366,7 @@ function topnav(){const cur=LIST.find(m=>m.id===MATCH);
  if($('matchsel'))$('matchsel').onchange=e=>{const v=e.target.value;if(v==='__remove'){e.target.value=MATCH;removeMatch(MATCH);return}pick(v);location.reload()}}
 function hero(){const last=D[M].rounds.at(-1).score;$('maptag').textContent=`Map ${MAPNO[M]}`;$('mapname').textContent=MN[M];
  $('score').innerHTML=`<span>${esc(TA())}</span><b>${last[TA()]??0}</b><span class="vs"></span><b>${last[TB()]??0}</b><span style="padding-right:8px">${TN(TB())}</span>`;
- document.title=`${D[M].teams.map(t=>D[M].alias[t]||t).join(' vs ')} · PeekScope`}
+ document.title=`${D[M].teams.map(t=>D[M].alias[t]||t).join(' vs ')} · RadarLab`}
 function roster(){const tm=players(),last=D[M].rounds.at(-1).score;
  for(const[id,team]of[['teamA',TA()],['teamB',TB()]]){
   $(id).innerHTML=`<div class="teamhd"><div><b>${TN(team)}</b><div class="caps" style="margin-top:3px">${team===TA()?'Dark':'Light'} avatars · K–D · util</div></div><span class="sc">${last[team]??0}</span></div>`+
