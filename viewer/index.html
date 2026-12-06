@@ -11,7 +11,7 @@
 *{box-sizing:border-box}html,body{margin:0;background:var(--surface-page);color:var(--ink);font:400 15px/22px var(--font-text);-webkit-font-smoothing:antialiased}
 button,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.arena :focus-visible,.top :focus-visible,.hero :focus-visible{outline-color:var(--focus-stage)}
+.arena :focus-visible,.top :focus-visible,.ctl :focus-visible{outline-color:var(--focus-stage)}
 .ico{width:1em;height:1em;vertical-align:-.15em;fill:currentColor}
 .ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:20px;line-height:1;display:inline-block;vertical-align:middle;white-space:nowrap;font-feature-settings:"liga";font-variation-settings:"FILL" 1,"wght" 500,"opsz" 24;user-select:none}
 .mut{color:var(--ink-muted)}.ct{color:var(--ct-ink)}.t{color:var(--t-ink)}.w{color:var(--accent-ink);font-weight:500}.l:not(.rl-map-title){color:var(--danger-ink);font-weight:500}
@@ -46,26 +46,28 @@ select.focus option{color:#000;background:#fff}
 #matchsel{max-width:300px}
 /* one shared width for the replay screen (max 1480px, centred): team panels line up with the playback bar */
 :root{--edge:max(var(--space-6),calc((100% - 1480px)/2))}
+/* the control bar and the playback bar share one centred width; the team panels reach a little under their ends */
+:root{--mid:min(960px,calc(100% - 2*var(--edge) - 500px))}
 /* header and title, on the bare stage */
 .top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:var(--space-4);padding:18px var(--edge)}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink-on-stage-bare);text-decoration:none;flex:1;font:600 20px/1 var(--font-display);letter-spacing:-.03em}
 .brand sup{font-size:.32em;font-weight:400;vertical-align:top;position:relative;top:-.2em;margin-left:.08em}
 .seg{display:flex;align-items:center;gap:2px;padding:4px;border-radius:var(--radius-pill)}
+/* control bar: replay picker, mode, map layers as checkboxes, player in focus on the far right */
+.ctl{position:absolute;top:92px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;min-width:var(--mid);max-width:calc(100% - 2*var(--edge));flex-wrap:wrap;justify-content:center}
+.ctl .grow{flex:1}
+.ctl .chk{padding:0 10px;height:34px;border-radius:var(--radius-pill);white-space:nowrap;gap:8px}
+.ctl .fl{display:flex;align-items:center;gap:8px;padding-left:6px;font:500 13px/1 var(--font-text);color:var(--ink-on-stage-muted);white-space:nowrap}
+#focussel{max-width:200px}
 .seg .sep{width:1px;height:20px;background:rgba(255,255,255,.2);margin:0 4px}
 .topr{flex:1;display:flex;justify-content:flex-end;gap:10px;align-items:center}
-.hero{position:absolute;top:74px;left:0;right:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:20px;padding:0 var(--edge);pointer-events:none}
-.hero>*{pointer-events:auto}
-.hero h1{margin:4px 0 0}.hero .score{justify-self:center}.rl-map-title small{color:var(--ink-muted)}
 .thm{width:var(--control-md);height:var(--control-md);border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none}.thm:hover{background:rgba(78,84,82,.8)}
-.score{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 20px;border-radius:var(--radius-lg);font:500 15px/20px var(--font-text)}
-.score b{font:500 34px/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.score .vs{width:1px;height:28px;background:rgba(255,255,255,.2)}
 /* RADAR BLEED scene: canvas fills the screen (it paints the stage, grid, bleed and radar), UI floats on top */
 .arena{display:block;position:relative;height:100vh;min-height:760px;overflow:hidden;background:linear-gradient(150deg,var(--stage-light) 0%,var(--surface-stage) 52%,var(--stage-deep) 100%)}
 #cv{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;touch-action:none}#cv.drag{cursor:grabbing}
 .arena::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--surface-page));z-index:2;pointer-events:none}
 /* team lists: smoked glass on the stage */
-.team{position:absolute;top:150px;width:290px;z-index:3;padding:var(--space-3);border-radius:var(--radius-lg);max-height:calc(100% - 258px);overflow:auto;scrollbar-width:none}
+.team{position:absolute;top:50%;transform:translateY(-50%);width:290px;z-index:3;padding:var(--space-3);border-radius:var(--radius-lg);max-height:calc(100% - 330px);overflow:auto;scrollbar-width:none}
 #teamA{left:var(--edge)}#teamB{right:var(--edge)}
 .teamhd{display:flex;justify-content:space-between;align-items:center;margin:4px 8px 10px}
 .teamhd b{font:500 17px/22px var(--font-display)}.teamhd .sc{font:500 24px/1 var(--font-display);font-variant-numeric:tabular-nums}
@@ -79,15 +81,13 @@ select.focus option{color:#000;background:#fff}
 .av.lg{width:56px;height:56px;font-size:15px;border-width:4px}
 .av.ph{background-size:cover;background-position:center}
 /* controls on the stage */
-/* "Show" menu: map layers as checkboxes, smoked glass under the Show button */
-.menu{position:fixed;z-index:20;display:flex;flex-direction:column;gap:2px;min-width:200px;padding:6px;border-radius:var(--radius-md)}.menu[hidden]{display:none}
 .chk{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-sm);cursor:pointer;font:500 13px/18px var(--font-text);color:var(--ink-on-stage)}
 .chk:hover{background:rgba(255,255,255,.12)}.chk input{width:16px;height:16px;margin:0;accent-color:var(--accent-stage);cursor:pointer}
-/* under the map: the zoom hint and the zoom buttons in one row */
-.mapctl{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:12px}
+/* under the map: the zoom buttons */
+.mapctl{position:absolute;left:50%;bottom:136px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:12px}
 .zoom{display:flex;gap:2px;padding:4px;border-radius:var(--radius-pill)}
 .zoom button{width:38px;height:38px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--ink-on-stage)}.zoom button:hover{background:rgba(255,255,255,.12)}
-.bottom{position:absolute;left:var(--edge);right:var(--edge);bottom:var(--space-6);display:flex;align-items:center;gap:var(--space-3);padding:8px 16px 8px 8px;border-radius:var(--radius-pill);z-index:3}
+.bottom{position:absolute;left:50%;transform:translateX(-50%);width:var(--mid);bottom:52px;display:flex;align-items:center;gap:var(--space-3);padding:8px 16px 8px 8px;border-radius:var(--radius-pill);z-index:3}
 .rnd{display:flex;align-items:center;gap:6px}
 .circ{width:var(--control-md);height:var(--control-md);border-radius:50%;display:grid;place-items:center;border:0;background:rgba(255,255,255,.12);cursor:pointer;flex:none;color:var(--ink-on-stage);transition:background .15s}
 .circ:hover{background:rgba(255,255,255,.22)}.circ.acc{background:var(--glass-stage-active);color:#000}
@@ -99,7 +99,11 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .bottom input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
 .bottom input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink-on-stage);box-shadow:0 0 0 3px var(--accent-stage);cursor:pointer}
 .bottom input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--ink-on-stage);box-shadow:0 0 0 3px var(--accent-stage);cursor:pointer}
-.hint{font:400 12px/16px var(--font-text);color:var(--ink-on-stage-bare);opacity:.6;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+/* "scroll for more" cue at the foot of the screen */
+.more{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:0;font:500 11px/14px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-on-stage-bare);opacity:.7;text-decoration:none;transition:opacity .3s}
+.more:hover{opacity:1}.more .ms{font-size:20px;animation:nudge 1.8s ease-in-out infinite}.more.gone{opacity:0;pointer-events:none}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.more .ms{animation:none}}
 /* panels below the stage: solid cards on the page */
 .panels{display:grid;grid-template-columns:1.15fr 1.15fr 1fr 1fr;gap:var(--space-4);padding:6px var(--space-6) 0;align-items:start;position:relative;z-index:3}
 .pcard{padding:var(--space-5)}.pcard h3{margin:0 0 var(--space-4);font:500 20px/26px var(--font-display);display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -136,25 +140,25 @@ body.dragging .dropzone{display:grid}
 @media (max-width:1180px){
  .arena{height:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4);padding:calc(100vh + 6px) var(--space-6) 0;overflow:visible}
  #cv{height:100vh;bottom:auto}.arena::after{top:calc(100vh - 90px);bottom:auto}
- .team{position:static;width:auto;max-height:none;background:var(--surface-raised);color:var(--ink);box-shadow:var(--shadow-card);backdrop-filter:none;-webkit-backdrop-filter:none}
+ .team{position:static;transform:none;width:auto;max-height:none;background:var(--surface-raised);color:var(--ink);box-shadow:var(--shadow-card);backdrop-filter:none;-webkit-backdrop-filter:none}
  .team::before{display:none}.team .mut,.team .caps{color:var(--ink-muted)}
  .team .prow:hover{background:var(--surface-sunken)}.team .prow.on{background:var(--surface-inverse);color:var(--ink-inverse)}.team .prow.on .mut{color:inherit;opacity:.65}
- .bottom{left:var(--space-6);right:var(--space-6);bottom:auto;top:calc(100vh - 90px)}
- .mapctl{bottom:auto;top:calc(100vh - 146px)}
+ .ctl{top:76px;min-width:0;max-width:calc(100% - 48px)}
+ .bottom{left:var(--space-6);right:var(--space-6);width:auto;transform:none;bottom:auto;top:calc(100vh - 118px)}
+ .mapctl{bottom:auto;top:calc(100vh - 182px)}.more{bottom:auto;top:calc(100vh - 44px)}
  .panels{grid-template-columns:repeat(2,minmax(0,1fr))}.below{grid-template-columns:minmax(0,1fr)}}
 /* phone: one column on the page; the map is a square stage, its controls move below it as flat smoked glass */
 @media (max-width:760px){
  .top{position:relative;flex-wrap:wrap;padding:12px 12px 4px}.brand{color:var(--ink)}.topr{flex:0}
- .seg{order:3;width:100%;flex-wrap:wrap;justify-content:center;border-radius:22px;background:var(--surface-raised);box-shadow:var(--shadow-card);backdrop-filter:none;-webkit-backdrop-filter:none}
+ .seg{position:relative;top:auto;left:auto;transform:none;margin:4px 12px 12px;width:auto;max-width:none;flex-wrap:wrap;justify-content:center;border-radius:22px;background:var(--surface-raised);box-shadow:var(--shadow-card);backdrop-filter:none;-webkit-backdrop-filter:none}
  .seg::before{display:none}.seg .sep{display:none}.seg #matchsel{flex:1 1 100%;max-width:none}.seg .pill{color:var(--ink-muted)}.seg .pill:hover{color:var(--ink);background:var(--surface-sunken)}
  .seg .pill.on{background:var(--surface-inverse);color:var(--ink-inverse)}
+ .seg .chk,.seg .fl{color:var(--ink)}.seg .chk:hover{background:var(--surface-sunken)}.seg .grow{display:none}.seg #focussel{max-width:none}
  .seg select.focus{color:var(--ink);background-color:var(--surface-sunken);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
- .hero{position:relative;top:auto;padding:10px 12px 12px;grid-template-columns:1fr;gap:10px}
- .score{padding:8px 10px 8px 14px;font-size:13px}.score b{font-size:26px}
  .arena{display:flex;flex-direction:column;gap:12px;padding:0 12px;background:none}
  #cv{position:relative;height:calc(100vw - 24px);flex:none;border-radius:var(--radius-xl)}
- .arena::after,.hint{display:none}.team{order:5}
- .bottom,.mapctl{position:relative;inset:auto;transform:none;margin:0}.bottom,.zoom{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .arena::after,.more{display:none}.team{order:5}
+ .bottom,.mapctl{position:relative;inset:auto;transform:none;margin:0;width:auto}.bottom,.zoom{backdrop-filter:none;-webkit-backdrop-filter:none}
  .arena .glass::before{display:none}
  .mapctl{order:2;align-self:center}
  .bottom{flex-wrap:wrap;border-radius:22px;order:1}.tline{flex-basis:100%}
@@ -162,18 +166,15 @@ body.dragging .dropzone{display:grid}
 </style></head><body>
 <header class="top">
   <a class="brand" href="https://github.com/thiagohapner/cs2-demo-viewer/tree/main/design/system" target="_blank" rel="noopener" title="RadarLab design system"><svg width="30" height="30" viewBox="-21 -21 42 42" aria-hidden="true"><path fill="currentColor" d="M-1 -19.5H1a0.8 0.8 0 0 1 0.8 0.8V-7.8a0.8 0.8 0 0 1 -0.8 0.8H-1a0.8 0.8 0 0 1 -0.8 -0.8V-18.7a0.8 0.8 0 0 1 0.8 -0.8Z M-1 7H1a0.8 0.8 0 0 1 0.8 0.8V18.7a0.8 0.8 0 0 1 -0.8 0.8H-1a0.8 0.8 0 0 1 -0.8 -0.8V7.8a0.8 0.8 0 0 1 0.8 -0.8Z M-18.7 -1.8H-7.8a0.8 0.8 0 0 1 0.8 0.8V1a0.8 0.8 0 0 1 -0.8 0.8H-18.7a0.8 0.8 0 0 1 -0.8 -0.8V-1a0.8 0.8 0 0 1 0.8 -0.8Z M7.8 -1.8H18.7a0.8 0.8 0 0 1 0.8 0.8V1a0.8 0.8 0 0 1 -0.8 0.8H7.8a0.8 0.8 0 0 1 -0.8 -0.8V-1a0.8 0.8 0 0 1 0.8 -0.8Z M15.02 6.07A16.2 16.2 0 0 1 6.07 15.02L5.24 12.98A14 14 0 0 0 12.98 5.24Z M-6.07 15.02A16.2 16.2 0 0 1 -15.02 6.07L-12.98 5.24A14 14 0 0 0 -5.24 12.98Z M-15.02 -6.07A16.2 16.2 0 0 1 -6.07 -15.02L-5.24 -12.98A14 14 0 0 0 -12.98 -5.24Z M6.07 -15.02A16.2 16.2 0 0 1 15.02 -6.07L12.98 -5.24A14 14 0 0 0 5.24 -12.98Z"/><path style="fill:var(--green-field)" d="M-1.8 -2.8H1.8a1 1 0 0 1 1 1V1.8a1 1 0 0 1 -1 1H-1.8a1 1 0 0 1 -1 -1V-1.8a1 1 0 0 1 1 -1Z"/></svg>RadarLab<sup>™</sup></a>
-  <nav class="seg glass" id="topnav"></nav>
   <div class="topr"><button class="thm glass" id="theme"></button><button class="cta" id="addmatch" onclick="chooseDemos()" title="Pick .dem files (or drop them anywhere on the page)"><span class="ms">add</span>Add match</button></div>
 </header>
-<section class="hero" id="hero">
-  <div><h1 class="rl-map-title" id="mapname"></h1></div>
-  <div class="score glass" id="score"></div>
-</section>
+<nav class="seg ctl glass" id="topnav" aria-label="Replay controls"></nav>
 <main class="arena" id="arena">
     <canvas id="cv"></canvas>
   <aside class="team glass" id="teamA"></aside>
-    <div class="mapctl"><span class="hint" id="hint">Drag to move · pinch or Ctrl + scroll to zoom</span><div class="zoom glass"><button id="zin" title="Zoom in"><span class="ms">add</span></button><button id="zout" title="Zoom out"><span class="ms">remove</span></button><button id="zreset" title="Reset view"><span class="ms">fit_screen</span></button></div></div>
+    <div class="mapctl" title="Drag the map to move it · pinch or Ctrl + scroll to zoom"><div class="zoom glass"><button id="zin" title="Zoom in"><span class="ms">add</span></button><button id="zout" title="Zoom out"><span class="ms">remove</span></button><button id="zreset" title="Reset view"><span class="ms">fit_screen</span></button></div></div>
     <div class="bottom glass" id="bottom"></div>
+    <a class="more" id="more" href="#right">Scroll for more data<span class="ms">expand_more</span></a>
   <aside class="team glass" id="teamB"></aside>
 </main>
 <section class="panels" id="right"></section>
@@ -355,7 +356,10 @@ const VC={};function V(PP=P){const key=M+'|'+PP;if(VC[key])return VC[key];const 
 const rnd=()=>V().rounds[R];
 const shownList=()=>{const s=[...SHOWN];return s.sort((a,b)=>(a===P)-(b===P))};
 /* ---------- geometry ---------- */
-function frame(){const w=innerWidth;if(w>1180){const e=Math.max(24,(CW-1480)/2);return{x0:e+314,x1:CW-e-314,y0:132,y1:CH-150}}if(w>760)return{x0:70,x1:CW-70,y0:132,y1:CH-190};return{x0:6,x1:CW-6,y0:6,y1:CH-6}}
+function frame(){const w=innerWidth;if(w<=760)return{x0:6,x1:CW-6,y0:6,y1:CH-6};
+ const c=cv.getBoundingClientRect(),y0=$('topnav').getBoundingClientRect().bottom-c.top+20,y1=document.querySelector('.mapctl').getBoundingClientRect().top-c.top-16;
+ if(w>1180)return{x0:$('teamA').getBoundingClientRect().right-c.left+24,x1:$('teamB').getBoundingClientRect().left-c.left-24,y0,y1};
+ return{x0:70,x1:CW-70,y0,y1}}
 // RADAR BLEED (docs/radar-bleed.md): the canvas paints the whole stage, back to front:
 // stage gradient, dot grid, a blurred enlarged copy of the radar (the bleed), a vignette to the stage edge, then the radar itself.
 // Colours and the radar treatment come from the design-system tokens (stage-*, map-filter, map-blend, map-opacity, map-shadow).
@@ -446,32 +450,24 @@ function topnav(){const cur=LIST.find(m=>m.id===MATCH),dup=t=>LIST.filter(m=>m.t
  const opts=LIST.flatMap(m=>(m.id===MATCH?MAPS.map(k=>D[k].label):(m.maps||[])).map(l=>`<option value="${esc(m.id+SEP+l)}" ${m.id===MATCH&&l===D[M].label?'selected':''}>${esc(m.title)}${dup(m.title)?' ('+esc(m.added)+')':''} · ${esc(l)}</option>`)).join('');
  $('topnav').innerHTML=`<select class="focus" id="matchsel" title="Replay">${opts}${cur?.src==='db'?'<option disabled>──────────</option><option value="__remove">Remove this match…</option>':''}</select><span class="sep"></span>`+
  [['round','Replay'],['all','All rounds']].map(([k,l])=>`<button class="pill ${k===MODE?'on':''}" data-m="${k}">${l}</button>`).join('')+
- `<span class="sep"></span><button class="pill" id="showbtn" aria-haspopup="true" aria-expanded="false" title="Choose what the map shows">${ic('tune')}Show${ic('expand_more')}</button>`;
+ '<span class="sep"></span>'+[['path','Paths'],['nades','Utility'],['kills','Kills & deaths'],['others','Others']].filter(([k])=>!(k==='others'&&MODE==='all'))
+  .map(([k,l])=>`<label class="chk" title="${k==='others'?'Other players on the map':'Show '+l.toLowerCase()+' on the map'}"><input type="checkbox" data-k="${k}" ${show[k]?'checked':''}>${l}</label>`).join('')+
+ `<span class="grow"></span><label class="fl">Focus<select class="focus" id="focussel" title="Player in focus: the panels below show this player">${[TA(),TB()].map(t=>`<optgroup label="${esc(D[M].alias[t]||t)}">${(players()[t]||[]).map(n=>`<option ${n===P?'selected':''}>${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></label>`;
+ $('topnav').querySelectorAll('.chk input').forEach(i=>i.onchange=()=>{show[i.dataset.k]=i.checked;draw()});
+ $('focussel').onchange=e=>{P=e.target.value;SHOWN.add(P);render()};
  $('topnav').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;render()});
- $('showbtn').onpointerdown=e=>e.stopPropagation();$('showbtn').onclick=()=>toggleMenu();
  $('matchsel').onchange=e=>{const v=e.target.value;if(v==='__remove'){e.target.value=MATCH+SEP+D[M].label;removeMatch(MATCH);return}
   const i=v.indexOf(SEP),id=v.slice(0,i),l=v.slice(i+SEP.length);try{localStorage.setItem('cs2dv.map',l)}catch(e){}
   if(id!==MATCH){pick(id);location.reload();return}
   M=MAPS.find(k=>D[k].label===l)||M;R=0;T=0;Z=1;PX=PY=0;playing=false;firstPlayer();render()}}
 // the score at the start of the round shown (round 1 is 0–0); "All rounds" shows the final score
 function scoreNow(){if(MODE==='all')return D[M].rounds.at(-1).score;const n=rnd()?.n??1;return D[M].rounds.find(x=>x.n===n-1)?.score||{}}
-function hero(){const last=scoreNow(),mt=$('mapname');mt.className='rl-map-title'+(innerWidth<=760?' l':'');$('score').title=MODE==='all'?'Final score':'Score at the start of this round';mt.innerHTML=`${esc(MN[M])}<small>${esc(D[M].map||'')} · ${D[M].rounds.length} rounds</small>`;
- $('score').innerHTML=`<span>${esc(TA())}</span><b>${last[TA()]??0}</b><span class="vs"></span><b>${last[TB()]??0}</b><span style="padding-right:8px">${TN(TB())}</span>`;
- document.title=`${D[M].teams.map(t=>D[M].alias[t]||t).join(' vs ')} · RadarLab`}
+function hero(){document.title=`${D[M].teams.map(t=>D[M].alias[t]||t).join(' vs ')} · RadarLab`}
 function roster(){const tm=players(),last=scoreNow();
  for(const[id,team]of[['teamA',TA()],['teamB',TB()]]){
   $(id).innerHTML=`<div class="teamhd"><div><b>${TN(team)}</b><div class="caps" style="margin-top:3px">${MODE==='all'?`${sl(ALLSIDE)} rounds`:(()=>{const sd=sideOf((tm[team]||[])[0]);return sd?`${sl(sd)} side`:''})()} · K–D · util</div></div><span class="sc">${last[team]??0}</span></div>`+
   (tm[team]||[]).map(n=>{const v=V(n),on=SHOWN.has(n);return `<div class="prow ${on?'on':''}" data-p="${esc(n)}" title="${on?'Click to remove from map':'Click to add to map'}">${avHTML(n)}<div><div class="nm">${esc(n)}</div><div class="mut" style="font-size:11.5px">${n===P?'Shown in panels':on?'On map':'Click to add'}</div></div><div class="kd"><b>${v.K}</b> – ${v.D}<div class="mut" style="font-size:11.5px">${v.U} util</div></div></div>`}).join('');
   $(id).querySelectorAll('.prow').forEach(b=>b.onclick=()=>{const n=b.dataset.p;if(SHOWN.has(n)){if(SHOWN.size===1)return;SHOWN.delete(n);if(n===P)P=[...SHOWN].pop()}else{SHOWN.add(n);P=n}render()})}}
-function layers(){let m=$('showmenu');
- if(!m){m=document.createElement('div');m.id='showmenu';m.className='menu glass';m.hidden=true;document.body.appendChild(m);
-  m.addEventListener('pointerdown',e=>e.stopPropagation());addEventListener('pointerdown',()=>toggleMenu(false));
-  addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});addEventListener('scroll',()=>toggleMenu(false),{passive:true});addEventListener('resize',()=>toggleMenu(false))}
- m.innerHTML=[['path','Paths'],['nades','Utility'],['kills','Kills & deaths'],['others','Other players']].filter(([k])=>!(k==='others'&&MODE==='all'))
-  .map(([k,l])=>`<label class="chk"><input type="checkbox" data-k="${k}" ${show[k]?'checked':''}>${l}</label>`).join('');
- m.querySelectorAll('input').forEach(i=>i.onchange=()=>{show[i.dataset.k]=i.checked;draw()})}
-function toggleMenu(open){const m=$('showmenu'),b=$('showbtn');if(!m||!b)return;open??=m.hidden;m.hidden=!open;b.setAttribute('aria-expanded',open);b.classList.toggle('on',open);if(!open)return;
- const r=b.getBoundingClientRect(),w=m.offsetWidth;m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';m.querySelector('input')?.focus()}
 function bottom(){const rs=V().rounds;
  if(MODE==='all'){$('bottom').innerHTML=`<span class="mut" style="padding-left:10px">Every ${esc(P)} round on</span><button class="pill ${ALLSIDE==='CT'?'on':''}" data-s="CT">CT side</button><button class="pill ${ALLSIDE==='TERRORIST'?'on':''}" data-s="TERRORIST">T side</button><span class="mut" style="font-size:11.5px">Each selected player is drawn on their own ${sl(ALLSIDE)} rounds</span>`;
   $('bottom').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ALLSIDE=b.dataset.s;render()});return}
@@ -486,7 +482,7 @@ function bottom(){const rs=V().rounds;
 let SPD=4,last=0;function loop(n){if(!playing)return;const mx=rnd().dur+5;T+=(n-last)/1000*SPD;last=n;if(T>=mx){T=mx;playing=false;$('play').innerHTML=ic('play_arrow')}$('t').value=T;draw();requestAnimationFrame(loop)}
 function right(){const v=V(),el=$('right');
  const head=`<div class="card pcard"><div class="who">${avHTML(P,'lg')}<div style="flex:1;min-width:0"><div class="nm">${esc(P)}</div><div class="mut">${esc(teamOf(P))} · ${MN[M]}</div></div>
-  ${SHOWN.size>1?`<select class="focus" id="focussel" title="Which selected player the panels show">${shownList().map(n=>`<option ${n===P?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}</div>
+  </div>
   <div class="phc"><button class="pill sm" style="background:var(--soft)" id="phset" title="Pick an image from this computer. It stays in this browser only.">${ic('add_a_photo')}${PH[P]?'Change photo':'Set photo'}</button>${PH[P]?'<button class="lnk" id="phdel">Remove photo</button>':''}<input type="file" id="phfile" accept="image/*" hidden></div>
   <div class="tiles"><div class="tile"><div class="k">${ic('kill',KILLC)}Kills</div><div class="v">${v.K}</div></div><div class="tile"><div class="k">${ic('death',DEATHC)}Deaths</div><div class="v">${v.D}</div></div>
   <div class="tile"><div class="k">${ic('target')}Headshot kills</div><div class="v">${v.K?Math.round(v.HS/v.K*100):0}<span class="rl-dim">%</span></div></div><div class="tile"><div class="k">${ic('smoke')}Utility thrown</div><div class="v">${v.U}</div></div></div></div>`;
@@ -503,7 +499,6 @@ function right(){const v=V(),el=$('right');
   <div class="caps" style="margin:14px 0 8px">Route</div><div class="route">${r.places.map(p=>`<span>${esc(p)}</span>`).join('')||'<span class="mut">—</span>'}</div></div>
   <div class="card pcard"><h3>Utility <span class="mut" style="font-weight:400;font-size:13px">${r.nades.length}</span></h3><div class="feed">${r.nades.map(n=>`<div class="ev" data-t="${n.t}"><span class="tm">${fmt(n.t)}</span>${nic(n.type)}<span>${n.type} <span class="mut">${esc(n.from)} →</span> ${esc(n.to)}</span></div>`).join('')||'<span class="mut">No utility thrown</span>'}</div></div>
   <div class="card pcard"><h3>Kills and death</h3><div class="feed">${ev.map(e=>`<div class="ev" data-t="${e.t}"><span class="tm">${fmt(e.t)}</span>${e.i}<span>${e.h}</span></div>`).join('')||'<span class="mut">No kills, survived</span>'}</div></div>`}
- const fs=$('focussel');if(fs)fs.onchange=e=>{P=e.target.value;render()};
  $('phset').onclick=()=>$('phfile').click();$('phfile').onchange=e=>{const f=e.target.files[0];if(f)setPhoto(P,f)};
  if($('phdel'))$('phdel').onclick=()=>{delete PH[P];delete PIMG[P];savePhotos();render()};
  if(FOLDER[P])el.querySelector('.phc').remove();
@@ -512,17 +507,19 @@ function below(){const v=V();document.querySelectorAll('.fpn').forEach(e=>e.text
  $('rtable').innerHTML=`<tr><th>Rd</th><th>Side</th><th>Result</th><th class="n">Equip</th><th>Route</th><th>Utility</th><th class="n">K</th><th>Death</th></tr>`+v.rounds.map((r,i)=>`<tr data-i="${i}" class="${MODE==='round'&&i===R?'on':''}"><td>${r.n}</td><td class="${sc(r.side)}">${sl(r.side)}</td><td class="${r.won?'w':'l'}">${r.won?'Won':'Lost'}</td><td class="n">$${(r.equip||0).toLocaleString()}</td><td class="mut">${esc(r.places.slice(0,5).join(' → '))}</td><td>${r.nades.map(n=>`<span title="${esc(n.type+': '+n.from+' → '+n.to)}">${nic(n.type)}</span>`).join('')||'<span class="mut">none</span>'}</td><td class="n">${r.kills.length||''}</td><td class="mut">${r.death?fmt(r.death.t)+' · '+esc(r.death.vplace):''}</td></tr>`).join('');
  document.querySelectorAll('#rtable tr[data-i]').forEach(tr=>tr.onclick=()=>{MODE='round';R=+tr.dataset.i;T=0;render();scrollTo({top:0,behavior:'smooth'})});
  $('lineups').innerHTML=`<tr><th>Side</th><th>Type</th><th>From → To</th><th class="n">×</th></tr>`+(v.lineups.map(l=>`<tr><td class="${sc(l.side)}">${sl(l.side)}</td><td>${nic(l.type)} ${l.type}</td><td>${esc(l.from)} → ${esc(l.to)}</td><td class="n">${l.count}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">No repeated throws</td></tr>')}
-function render(){if(!SHOWN.has(P))SHOWN.add(P);const n=V().rounds.length;if(R>=n)R=n-1;topnav();hero();roster();layers();bottom();right();below();draw()}
+function render(){if(!SHOWN.has(P))SHOWN.add(P);const n=V().rounds.length;if(R>=n)R=n-1;topnav();hero();roster();bottom();right();below();draw()}
 /* ---------- zoom & pan ---------- */
 function zoomAt(f,mx=CW/2,my=CH/2){const nz=Math.min(6,Math.max(.6,Z*f)),k=nz/Z;const fr=frame(),cxm=(fr.x0+fr.x1)/2+PX,cym=(fr.y0+fr.y1)/2+PY;
  PX+=(mx-cxm)*(1-k);PY+=(my-cym)*(1-k);Z=nz;draw()}
-cv.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();$('hint').style.opacity=0;const r=cv.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+cv.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.classList.add('drag');cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!drag)return;PX+=e.clientX-drag[0];PY+=e.clientY-drag[1];drag=[e.clientX,e.clientY];draw()});
 cv.addEventListener('pointerup',()=>{drag=null;cv.classList.remove('drag')});
 $('zin').onclick=()=>zoomAt(1.3);$('zout').onclick=()=>zoomAt(1/1.3);$('zreset').onclick=()=>{Z=1;PX=PY=0;draw()};
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key===' '){e.preventDefault();$('play')?.click()}if(e.key==='ArrowRight'&&MODE==='round')$('next')?.click();if(e.key==='ArrowLeft'&&MODE==='round')$('prev')?.click()});
 addEventListener('resize',resize);
+addEventListener('scroll',()=>$('more').classList.toggle('gone',scrollY>40),{passive:true});
+$('more').onclick=e=>{e.preventDefault();$('right').scrollIntoView({behavior:'smooth'})};
 // a replay opens following the first player in the left panel, with only that player selected
 function firstPlayer(){P=players()[TA()][0];SHOWN=new Set([P])}
 firstPlayer();
