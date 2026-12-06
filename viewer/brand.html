@@ -52,8 +52,11 @@ section{position:relative;overflow:hidden}
 .hex{position:absolute;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;font:500 13px var(--mono)}
 .hex i{width:12px;height:12px;border-radius:50%;display:block}
 /* icon grid */
-.icons{display:grid;grid-template-columns:repeat(6,72px);gap:14px}
-.icons div{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;color:#E6E6E6;background:#111313;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 10px 24px rgba(0,0,0,.12)}
+.icons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:620px}
+.icons div{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#E6E6E6;background:#111313;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 10px 24px rgba(0,0,0,.12)}
+.icons.light div{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.icons.chips div{border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--rim),0 6px 16px rgba(0,0,0,.25)}
+.icolab{color:var(--mut);margin:26px 0 12px;text-align:center}.icolab:first-child{margin-top:0}
 .icons small{display:block}
 /* device */
 .laptop{width:min(1100px,92vw);aspect-ratio:16/10;border-radius:22px;background:#111;padding:14px;box-shadow:0 40px 80px rgba(0,0,0,.18)}
@@ -72,7 +75,7 @@ section{position:relative;overflow:hidden}
 .chips span{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.6);font-size:13px;color:var(--mut)}
 .swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .sw{height:280px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;font:500 13px var(--mono)}
-@media(max-width:900px){.grid2,.cover{grid-template-columns:1fr}.tile{min-height:440px}.swatches{grid-template-columns:1fr 1fr}.icons{grid-template-columns:repeat(4,64px)}.icons div{width:64px;height:64px}.sec-pad{padding:80px 22px}.cover{padding:28px 22px}}
+@media(max-width:900px){.grid2,.cover{grid-template-columns:1fr}.tile{min-height:440px}.swatches{grid-template-columns:1fr 1fr}.icons{gap:8px}.icons div{width:40px;height:40px;border-radius:14px}.sec-pad{padding:80px 22px}.cover{padding:28px 22px}}
 </style></head><body>
 
 <!-- 1. cover -->
@@ -172,7 +175,7 @@ section{position:relative;overflow:hidden}
 <!-- 6. icons -->
 <section class="grid2" style="margin-top:6px">
  <div class="tile">
-  <div><div class="icons" id="icons"></div><div class="caps" style="color:var(--mut);margin-top:28px;text-align:center">Game icons: RadarLab originals · interface: Material Symbols Rounded</div></div>
+  <div><div class="caps icolab">Panels, feeds and tables</div><div class="icons light" id="icons"></div><div class="caps icolab">On the map</div><div class="icons chips" id="micons"></div><div class="caps icolab">Interface · Material Symbols Rounded</div><div class="icons" id="uicons"></div></div>
  </div>
  <div class="tile dark">
   <div class="radarbg" style="background-image:url(radars/de_nuke.png);opacity:.55"></div>
@@ -276,10 +279,13 @@ document.querySelectorAll('svg[data-mark]').forEach(s => {
 document.querySelectorAll('path[data-mark-path]').forEach(p => p.setAttribute('d', MARK + ' ' + DOT));
 // icon set
 // game icons are RadarLab's own (icons.js); interface icons are Material Symbols
-const ICONS = [['smoke', 'Smoke', '#A3A3A3'], ['flash', 'Flash', '#E0B800'], ['he', 'HE', '#F0663A'], ['molotov', 'Molotov', '#F28B2C'],
-  ['decoy', 'Decoy', '#8FA8BF'], ['c4', 'Bomb', '#E5484D'], ['kill', 'Kill', '#0C9762'], ['death', 'Death', '#E5484D'],
-  ['shield', 'Defuse', '#3F86F2'], ['route', 'Route', '#E6E6E6'], ['payments', 'Economy', '#E6E6E6'], ['timer', 'Clock', '#E6E6E6']];
-document.getElementById('icons').innerHTML = ICONS.map(([n, l, c]) => `<div title="${l}">${RL_ICONS[n] ? rlIcon(n, c).replace('class="ms ico"', 'class="ico" style="color:' + c + ';font-size:40px"') : `<span class="ms" style="color:${c};font-size:28px">${n}</span>`}</div>`).join('');
+const GAME = [['smoke', 'Smoke', '#A3A3A3'], ['flash', 'Flash', '#E0B800'], ['he', 'HE', '#F0663A'], ['molotov', 'Molotov', '#F28B2C'],
+  ['incendiary', 'Incendiary', '#F28B2C'], ['decoy', 'Decoy', '#8FA8BF'], ['c4', 'Bomb', '#E5484D'], ['kill', 'Kill', '#0C9762'], ['death', 'Death', '#E5484D']];
+const UI = [['shield', 'Defuse', '#3F86F2'], ['route', 'Route', '#E6E6E6'], ['payments', 'Economy', '#E6E6E6'], ['timer', 'Clock', '#E6E6E6']];
+const tileIco = (set, size) => ([n, l, c]) => `<div title="${l}" style="--rim:${c}">${rlIcon(n, c, set).replace('class="ms ico"', `class="ico" style="color:${c};font-size:${size}px"`)}</div>`;
+document.getElementById('icons').innerHTML = GAME.map(tileIco(RL_ICONS, 30)).join('');
+document.getElementById('micons').innerHTML = GAME.filter(g => g[0] !== 'incendiary').map(tileIco(RL_MAP, 24)).join('');
+document.getElementById('uicons').innerHTML = UI.map(([n, l, c]) => `<div title="${l}"><span class="ms" style="color:${c};font-size:26px">${n}</span></div>`).join('');
 document.querySelectorAll('[data-ico]').forEach(e => { e.outerHTML = rlIcon(e.dataset.ico, e.style.color).replace('class="ms ico"', `class="ico" style="color:${e.style.color};font-size:${e.style.fontSize}"`) });
 // scale the live viewer into the device frames
 function fit() {
