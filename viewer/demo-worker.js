@@ -51,7 +51,7 @@ function build(bytes, cal) {
   const T = P.parseTicks(bytes, PROPS, undefined, undefined, true);
   const tk = col(T, 'tick'), N = tk.length;
   const X = col(T, 'X'), Y = col(T, 'Y'), Z = col(T, 'Z'), place = col(T, 'last_place_name'),
-    side = col(T, 'team_name'), clan = col(T, 'team_clan_name'), alive = col(T, 'is_alive'),
+    side = col(T, 'team_name'), alive = col(T, 'is_alive'),
     trpC = col(T, 'total_rounds_played'), trt = col(T, 'team_rounds_total'),
     equip = col(T, 'current_equip_value'), inv = col(T, 'inventory'), name = col(T, 'name');
   // rows in tick order (stable)
@@ -119,9 +119,35 @@ function build(bytes, cal) {
   idx.forEach((i, k) => { if (!tickStart.has(tk[i])) tickStart.set(tk[i], k); });
   const atTick = t => { const out = []; for (let k = tickStart.get(t); k < N && tk[idx[k]] === t; k++) out.push(idx[k]); return out; };
   const firstIdxAtOrAfter = t => { let lo = 0, hi = N; while (lo < hi) { const m = (lo + hi) >> 1; if (tk[idx[m]] < t) lo = m + 1; else hi = m; } return lo; };
+  // Teams. Pro demos name them (team_clan_name, e.g. "FURIA"). Matchmaking and Premier demos
+  // leave it empty, so there the lineups are found from the sides: whoever is CT in round 1 is
+  // one team, and later each round's sides are matched to the teams by the known players on
+  // them (that follows the halftime swap and players who join late). The team is then named
+  // after its first player alphabetically ("Team Dude"), so two games of the same evening
+  // don't look like the same two teams and get merged into one match.
+  const clanRaw = col(T, 'team_clan_name');
+  const clan = Array.from({length: N}, (_, i) => clanRaw[i]);
+  const PLAYING = s => s === 'CT' || s === 'TERRORIST';
+  if (idx.some(i => PLAYING(side[i]) && !clan[i])) {
+    const teamOf = new Map(); // player name -> 0 | 1
+    for (const [, st] of rounds) {
+      const k = firstIdxAtOrAfter(st);
+      if (k >= N) continue;
+      const s0 = atTick(tk[idx[k]]).filter(i => PLAYING(side[i]));
+      const votes = {CT: [0, 0], TERRORIST: [0, 0]};
+      for (const i of s0) if (teamOf.has(name[i])) votes[side[i]][teamOf.get(name[i])]++;
+      const ctTeam = votes.CT[0] + votes.TERRORIST[1] >= votes.CT[1] + votes.TERRORIST[0] ? 0 : 1;
+      for (const i of s0) if (!teamOf.has(name[i])) teamOf.set(name[i], side[i] === 'CT' ? ctTeam : 1 - ctTeam);
+    }
+    const label = [0, 1].map(t => {
+      const names = [...teamOf].filter(([, v]) => v === t).map(([n]) => n).sort(pyCmp);
+      return names.length ? `Team ${names[0]}` : `Team ${t ? 'B' : 'A'}`;
+    });
+    for (let i = 0; i < N; i++) if (!clan[i] && teamOf.has(name[i])) clan[i] = label[teamOf.get(name[i])];
+  }
   const maxBy = (list, key) => { // groupby team_clan_name max team_rounds_total, keys sorted
     const o = {};
-    for (const i of list) { const k = clan[i]; if (k == null) continue; if (!(k in o) || trt[i] > o[k]) o[k] = trt[i]; }
+    for (const i of list) { const k = clan[i]; if (!k) continue; if (!(k in o) || trt[i] > o[k]) o[k] = trt[i]; }
     return Object.fromEntries(Object.keys(o).sort(pyCmp).map(k => [k, o[k]]));
   };
 
