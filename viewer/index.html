@@ -73,7 +73,7 @@ select.focus option{color:#000;background:#fff}
 .prow .nm{font:500 15px/20px var(--font-text)}.prow .mut{font-size:12px;line-height:16px}
 .prow .kd{font:500 13px/18px var(--font-mono);font-variant-numeric:tabular-nums;text-align:right}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--font-display);letter-spacing:.02em;border:3px solid;flex:none}
-.av.furia{background:#000;color:#fff}.av.one{background:#fff;color:#000}
+.av{color:#fff}
 .av.lg{width:56px;height:56px;font-size:15px;border-width:4px}
 .av.ph{background-size:cover;background-position:center}
 /* controls on the stage */
@@ -315,9 +315,12 @@ for(const k in D){const im=new Image();im.onload=()=>draw();im.src=D[k].radar;im
 function players(){const t={};for(const p of D[M].rounds[0].players)(t[p.team]=t[p.team]||[]).push(p.name);for(const k in t)t[k].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));return t}
 const teamOf=n=>D[M].rounds[0].players.find(p=>p.name===n)?.team;
 const isF=n=>teamOf(n)===TA();
-const pcol=n=>GC[D[M].colors[n]]||'#fff';
+// Avatars are coloured by the side the player is on in the round shown: CT blue, T in the design system's T colour.
+// In "All rounds" every player is drawn on their rounds of the chosen side.
+let CTC,TC;const sideOf=n=>{if(MODE==='all')return ALLSIDE;const rn=rnd()?.n,r=D[M].rounds.find(x=>x.n===rn)||D[M].rounds[0];
+ return(r.players.find(p=>p.name===n)||D[M].rounds[0].players.find(p=>p.name===n))?.side},sideCol=n=>sideOf(n)==='CT'?CTC:TC;
 /* ---------- player photos (kept in this browser only) ---------- */
-const PK='cs2dv.photos',TEAMFILL=n=>isF(n)?'#000000':'#FFFFFF',HAIR='rgba(0,0,0,.18)',HAIRD='rgba(255,255,255,.28)';
+const PK='cs2dv.photos',HAIR='rgba(0,0,0,.18)',HAIRD='rgba(255,255,255,.28)';
 let PH={};try{const o=JSON.parse(localStorage.getItem(PK)||'{}');for(const k in o)if(typeof o[k]==='string'&&o[k].startsWith('data:image/'))PH[k]=o[k]}catch(e){}
 // Photos dropped in viewer/players/<name in lowercase>.png|.jpg|.webp are picked up automatically.
 // They are half-body shots, so only a square around the face is shown: FACE = width of that square
@@ -335,10 +338,10 @@ function savePhotos(){try{localStorage.setItem(PK,JSON.stringify(PH));return tru
 function note(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';document.body.appendChild(e)}e.textContent=t;e.style.opacity=1;clearTimeout(note.h);note.h=setTimeout(()=>e.style.opacity=0,3500)}
 function setPhoto(n,file){const url=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{const s=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
-  g.fillStyle=TEAMFILL(n);g.fillRect(0,0,128,128);g.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,128,128);URL.revokeObjectURL(url);
+  g.fillStyle='#1a1d1c';g.fillRect(0,0,128,128);g.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,128,128);URL.revokeObjectURL(url);
   PH[n]=c.toDataURL('image/jpeg',.85);const ok=savePhotos();render();if(!ok)note('Photo shown for now, but this browser could not save it.')};
  im.onerror=()=>{URL.revokeObjectURL(url);note('That file could not be opened as an image.')};im.src=url}
-function avHTML(n,cls=''){const p=photo(n);return `<span class="av ${cls} ${isF(n)?'furia':'one'}${p?' ph':''}" style="border-color:${pcol(n)}${p?`;background-image:url('${p.src}');background-size:${100/p.s}% auto;background-position:50% 0;box-shadow:0 0 0 2.5px ${TEAMFILL(n)},0 0 0 3.5px ${HAIR}`:''}">${p?'':ini(n)}</span>`}
+function avHTML(n,cls=''){const p=photo(n),c=sideCol(n);return `<span class="av ${cls}${p?' ph':''}" style="border-color:${c};background-color:${c}${p?`;background-image:url('${p.src}');background-size:${100/p.s}% auto;background-position:50% 0`:''}">${p?'':ini(n)}</span>`}
 const VC={};function V(PP=P){const key=M+'|'+PP;if(VC[key])return VC[key];const d=D[M];
  const rounds=d.rounds.map(r=>{const me=r.players.find(p=>p.name===PP);if(!me)return null;
   return{n:r.n,dur:r.dur,side:me.side,team:me.team,won:r.winner===me.team,score:r.score,equip:me.equip,inv:me.inv||[],path:me.path,places:me.places,bomb:r.bomb,
@@ -360,7 +363,7 @@ let MAPF,MAPOP,MAPBL,MSH,GREY={},BLUR={},DOTS=null;
 const DARK=()=>document.documentElement.dataset.theme==='dark';
 function readTheme(){MAPF=TOK('map-filter')||'grayscale(1)';MAPOP=+TOK('map-opacity')||.9;MAPBL=TOK('map-blend')||'luminosity';
  MSH=(/drop-shadow\(\s*([-\d.]+)(?:px)?\s+([-\d.]+)(?:px)?\s+([-\d.]+)(?:px)?\s+(rgba?\([^)]*\))/.exec(TOK('map-shadow'))||[0,0,24,40,'rgba(0,0,0,.28)']).slice(1);
- GREY={};BLUR={};DOTS=null;KILLC=TOK('util-kill');DEATHC=TOK('util-death')}
+ GREY={};BLUR={};DOTS=null;CTC=TOK('ct');TC=TOK('t');KILLC=TOK('util-kill');DEATHC=TOK('util-death')}
 readTheme();
 function greyOf(k){if(GREY[k])return GREY[k];const im=imgs[k],c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d');
  if('filter' in g){g.filter=MAPF;g.drawImage(im,0,0)}
@@ -388,13 +391,11 @@ function geo(){const k=D[M].crop,f=frame(),avail=Math.max(200,Math.min(f.x1-f.x0
 let G;function tf(x,y){const c=D[M].cal;return[G.ox+(x-c.pos_x)/c.scale*G.S,G.oy+(c.pos_y-y)/c.scale*G.S]}
 function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;CW=r.width;CH=r.height;cv.width=CW*d;cv.height=CH*d;cx.setTransform(d,0,0,d,0,0);draw()}
 /* ---------- drawing primitives ---------- */
-function avatar(n,x,y,r,alpha=1){const p=photo(n);cx.globalAlpha=alpha;cx.beginPath();cx.arc(x,y,r+(p?6:4),0,7);cx.fillStyle='rgba(0,0,0,.45)';cx.fill();
- if(p){const w=p.im.naturalWidth,s=w*p.s;cx.save();cx.beginPath();cx.arc(x,y,r,0,7);cx.clip();cx.fillStyle=TEAMFILL(n);cx.fill();cx.drawImage(p.im,(w-s)/2,0,s,s,x-r,y-r,2*r,2*r);cx.restore();
-  cx.beginPath();cx.arc(x,y,r,0,7);cx.lineWidth=3.5;cx.strokeStyle=pcol(n);cx.stroke();
-  cx.beginPath();cx.arc(x,y,r+3,0,7);cx.lineWidth=2.5;cx.strokeStyle=TEAMFILL(n);cx.stroke();
-  cx.beginPath();cx.arc(x,y,r+4.75,0,7);cx.lineWidth=1;cx.strokeStyle=HAIRD;cx.stroke();cx.globalAlpha=1;return}
- cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=TEAMFILL(n);cx.fill();cx.lineWidth=3.5;cx.strokeStyle=pcol(n);cx.stroke();
- cx.fillStyle=isF(n)?'#fff':'#000';cx.font=`600 ${Math.round(r*.78)}px "Red Hat Text",system-ui`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(ini(n),x,y+.5);cx.textAlign='left';cx.textBaseline='alphabetic';cx.globalAlpha=1}
+function avatar(n,x,y,r,alpha=1){const p=photo(n),c=sideCol(n);cx.globalAlpha=alpha;cx.beginPath();cx.arc(x,y,r+4,0,7);cx.fillStyle='rgba(0,0,0,.45)';cx.fill();
+ cx.beginPath();cx.arc(x,y,r+1.75,0,7);cx.fillStyle=c;cx.fill(); // side colour: the whole dot for initials, a ring around a photo
+ if(p){const w=p.im.naturalWidth,s=w*p.s;cx.save();cx.beginPath();cx.arc(x,y,r-1.75,0,7);cx.clip();cx.fill();cx.drawImage(p.im,(w-s)/2,0,s,s,x-r,y-r,2*r,2*r);cx.restore()}
+ else{cx.fillStyle='#fff';cx.font=`700 ${Math.round(r*.78)}px "Red Hat Text",system-ui`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(ini(n),x,y+.5);cx.textAlign='left';cx.textBaseline='alphabetic'}
+ cx.globalAlpha=1}
 let LBL=[];
 function pillLabel(t,x,y,opt={}){if(opt.dot&&!opt.bg){opt.bg='rgba(17,19,19,.94)';opt.fg='#fff'}// event labels: dark chips like the icons; player names stay white
  cx.font=`${opt.bold?600:500} 12px "Red Hat Text",system-ui`;const w=cx.measureText(t).width+16,h=21;
@@ -452,7 +453,7 @@ function hero(){const last=D[M].rounds.at(-1).score;$('maptag').textContent=`Map
  document.title=`${D[M].teams.map(t=>D[M].alias[t]||t).join(' vs ')} · RadarLab`}
 function roster(){const tm=players(),last=D[M].rounds.at(-1).score;
  for(const[id,team]of[['teamA',TA()],['teamB',TB()]]){
-  $(id).innerHTML=`<div class="teamhd"><div><b>${TN(team)}</b><div class="caps" style="margin-top:3px">${team===TA()?'Dark':'Light'} avatars · K–D · util</div></div><span class="sc">${last[team]??0}</span></div>`+
+  $(id).innerHTML=`<div class="teamhd"><div><b>${TN(team)}</b><div class="caps" style="margin-top:3px">${MODE==='all'?`${sl(ALLSIDE)} rounds`:(()=>{const sd=sideOf((tm[team]||[])[0]);return sd?`<span class="${sc(sd)}">${sl(sd)} side</span>`:''})()} · K–D · util</div></div><span class="sc">${last[team]??0}</span></div>`+
   (tm[team]||[]).map(n=>{const v=V(n),on=SHOWN.has(n);return `<div class="prow ${on?'on':''}" data-p="${esc(n)}" title="${on?'Click to remove from map':'Click to add to map'}">${avHTML(n)}<div><div class="nm">${esc(n)}</div><div class="mut" style="font-size:11.5px">${n===P?'Shown in panels':on?'On map':'Click to add'}</div></div><div class="kd"><b>${v.K}</b> – ${v.D}<div class="mut" style="font-size:11.5px">${v.U} util</div></div></div>`}).join('');
   $(id).querySelectorAll('.prow').forEach(b=>b.onclick=()=>{const n=b.dataset.p;if(SHOWN.has(n)){if(SHOWN.size===1)return;SHOWN.delete(n);if(n===P)P=[...SHOWN].pop()}else{SHOWN.add(n);P=n}render()})}}
 function layers(){$('layers').innerHTML='';[['path','Paths'],['nades','Utility'],['kills','Kills & deaths'],['others','Other players']].forEach(([k,l])=>{if(k==='others'&&MODE==='all')return;const b=document.createElement('button');b.className='pill '+(show[k]?'on':'off');b.textContent=l;b.onclick=()=>{show[k]=!show[k];layers();draw()};$('layers').appendChild(b)})}
