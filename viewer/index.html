@@ -64,7 +64,7 @@ select.focus{appearance:none;-webkit-appearance:none;border:0;border-radius:999p
 .stage{position:relative;height:calc(100vh - 212px);min-height:580px;overflow:hidden;background:radial-gradient(70% 60% at 50% 45%,#1A1D1C 0%,var(--night) 100%);box-shadow:0 1px 2px rgba(0,0,0,.08),0 18px 40px rgba(0,0,0,.18)}
 #cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}#cv.drag{cursor:grabbing}
 .layers{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:999px;z-index:3}
-.glass .pill:hover{background:rgba(255,255,255,.12)}
+.glass .pill:hover{background:rgba(255,255,255,.12)}.glass .mut{color:rgba(255,255,255,.6)}.glass .pill.on{background:rgba(255,255,255,.92);color:#000}
 .layers .pill{padding:6px 12px;font-size:13px}.layers .pill.off{color:rgba(255,255,255,.6)}.layers .pill.on{background:rgba(255,255,255,.92);color:#000;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .zoom{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:999px;z-index:3}
 .zoom button{width:38px;height:38px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}.zoom button:hover{background:rgba(255,255,255,.14)}
@@ -84,6 +84,24 @@ input[type=range]{width:100%;accent-color:var(--acc);margin:0}
 .bottom input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
 .bottom input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--acc);cursor:pointer}
 .bottom input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--acc);cursor:pointer}
+/* light map: a sheet of light liquid glass over a heavily blurred copy of the radar, so it picks up the map's colours */
+#cv{z-index:1}
+.stage-light .stage{background:#F2F2F2;box-shadow:inset 0 1px 1px rgba(255,255,255,1),inset 0 0 0 1px rgba(255,255,255,.7),0 0 0 .5px rgba(0,0,0,.06),0 18px 40px rgba(0,0,0,.10)}
+.stage-light .stage::before{content:"";position:absolute;inset:-60px;background:var(--radar) center/cover no-repeat;filter:blur(90px) saturate(1.8);opacity:.8;pointer-events:none}
+.stage-light .stage::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(120% 70% at 20% 0%,rgba(255,255,255,.7),transparent 50%),linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.18))}
+.stage-light .glass{color:#000;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.42));
+ box-shadow:inset 0 1px 1px rgba(255,255,255,1),inset 0 -1px 1px rgba(255,255,255,.5),0 0 0 .5px rgba(0,0,0,.06),0 12px 30px rgba(0,0,0,.12)}
+.stage-light .glass::before{background:linear-gradient(135deg,rgba(255,255,255,1),rgba(255,255,255,.3) 30%,rgba(255,255,255,.1) 60%,rgba(255,255,255,.8))}
+.stage-light .glass::after{background:radial-gradient(120% 90% at 25% -10%,rgba(255,255,255,.6),transparent 55%)}
+.stage-light .glass .mut,.stage-light .big span,.stage-light .tl{color:rgba(0,0,0,.55)}
+.stage-light .layers .pill.off{color:rgba(0,0,0,.5)}
+.stage-light .layers .pill.on,.stage-light .glass .pill.on{background:#000;color:#fff;box-shadow:none}
+.stage-light .glass .pill:hover,.stage-light .zoom button:hover{background:rgba(0,0,0,.06)}
+.stage-light .circ{background:rgba(0,0,0,.06);color:#000}.stage-light .circ:hover{background:rgba(0,0,0,.12)}.stage-light .circ.acc{background:#000;color:#fff}
+.stage-light .dots i.on{outline-color:#000}
+.stage-light .bottom input[type=range]{background:rgba(0,0,0,.14)}
+.stage-light .bottom select.focus{background-color:rgba(0,0,0,.06);color:#000;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
 /* panels below the map */
 .panels{display:grid;grid-template-columns:1.15fr 1.15fr 1fr 1fr;gap:14px;padding:14px 24px 0;align-items:start}
 .pcard{padding:18px}.pcard h3{margin:0 0 14px;font-size:16px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -123,6 +141,7 @@ body.dragging .dropzone{display:grid}
  #cv{position:relative;height:calc(100vw - 24px);flex:none}
  .layers,.bottom,.zoom,.legend{position:relative;inset:auto;transform:none;margin:8px;box-shadow:none;background:rgba(255,255,255,.07);border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
  .stage .glass::before,.stage .glass::after{display:none}
+ .stage-light .layers,.stage-light .bottom,.stage-light .zoom,.stage-light .legend{background:rgba(255,255,255,.55);box-shadow:inset 0 1px 1px #fff}
  .layers{order:-1;flex-wrap:wrap;justify-content:center;border-radius:20px}.legend{flex-direction:row;flex-wrap:wrap;gap:10px;order:3}.zoom{flex-direction:row;align-self:flex-end;order:2}
  .bottom{flex-wrap:wrap;border-radius:22px;order:1}.tline{flex-basis:100%}
  .panels{grid-template-columns:minmax(0,1fr);padding:12px 12px 0;gap:12px}.below{padding:12px 12px 40px;gap:12px}}
@@ -143,7 +162,7 @@ body.dragging .dropzone{display:grid}
     <canvas id="cv"></canvas>
     <div class="layers glass" id="layers"></div>
     <div class="legend glass" id="legend"></div>
-    <div class="zoom glass"><button id="zin" title="Zoom in"><span class="ms">add</span></button><button id="zout" title="Zoom out"><span class="ms">remove</span></button><button id="zreset" title="Reset view"><span class="ms">fit_screen</span></button></div>
+    <div class="zoom glass"><button id="zin" title="Zoom in"><span class="ms">add</span></button><button id="zout" title="Zoom out"><span class="ms">remove</span></button><button id="zreset" title="Reset view"><span class="ms">fit_screen</span></button><button id="ztheme" title="Light or dark map"><span class="ms">light_mode</span></button></div>
     <div class="bottom glass" id="bottom"></div>
   </section>
   <aside class="team card" id="teamB"></aside>
@@ -269,10 +288,17 @@ const TA=()=>D[M].teams[0],TB=()=>D[M].teams[1],TN=t=>esc(t)+(D[M].alias[t]?` <s
 const NAD={Smoke:'#8B918D',Flash:'#D4AA00',HE:'#EF6B3B',Molotov:'#EF8A2B',Incendiary:'#EF8A2B',Decoy:'#8B918D'};
 // Google Material Symbols for utility, kills and deaths (same icon in feeds, legend and on the map)
 const NIC={Smoke:'cloud',Flash:'flare',HE:'explosion',Molotov:'local_fire_department',Incendiary:'local_fire_department',Decoy:'graphic_eq'};
+// Canvas can't set font axes, so the map uses a filled weight-500 instance of the icon font
+// (only the icons drawn on the map); it matches the .ms icons in the page and the brand sheet.
+const MAPICON='"RL Map Icons","Material Symbols Rounded"';
+fetch('https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0&icon_names=bomb,circle,cloud,explosion,flare,graphic_eq,local_fire_department,my_location,skull')
+ .then(r=>r.text()).then(css=>new FontFace('RL Map Icons',`url(${css.match(/url\(([^)]+)\)/)[1]})`).load()).then(f=>{document.fonts.add(f);draw()}).catch(()=>{});
 const KILLC='#0C9762',DEATHC='#E5484D',ic=(n,c)=>`<span class="ms"${c?` style="color:${c}"`:''}>${n}</span>`,nic=t=>ic(NIC[t]||'circle',NAD[t]);
 const GC={yellow:'#f7e23a',green:'#3fd36b',orange:'#ff9a2e',purple:'#b25cff',blue:'#45a6ff'};
 let P='yuurih',M=Object.keys(D).sort((a,b)=>D[a].order-D[b].order).at(-1),R=0,T=0,MODE='round',playing=false,ALLSIDE='CT',SHOWN=new Set(['yuurih']);
 let Z=1,PX=0,PY=0,CW=0,CH=0;
+const SK='cs2dv.stage';let LIGHT=(new URLSearchParams(location.search).get('stage')||localStorage.getItem(SK))==='light';
+function applyStage(){document.body.classList.toggle('stage-light',LIGHT);const b=document.getElementById('ztheme');if(b)b.firstChild.textContent=LIGHT?'dark_mode':'light_mode'}
 const show={path:true,nades:true,kills:true,others:false};
 const cv=document.getElementById('cv'),cx=cv.getContext('2d'),imgs={};
 const $=id=>document.getElementById(id);
@@ -326,11 +352,11 @@ function geo(){const k=D[M].crop,f=frame(),avail=Math.max(200,Math.min(f.x1-f.x0
 let G;function tf(x,y){const c=D[M].cal;return[G.ox+(x-c.pos_x)/c.scale*G.S,G.oy+(c.pos_y-y)/c.scale*G.S]}
 function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;CW=r.width;CH=r.height;cv.width=CW*d;cv.height=CH*d;cx.setTransform(d,0,0,d,0,0);draw()}
 /* ---------- drawing primitives ---------- */
-function avatar(n,x,y,r,alpha=1){const p=photo(n);cx.globalAlpha=alpha;cx.beginPath();cx.arc(x,y,r+(p?6:4),0,7);cx.fillStyle='rgba(0,0,0,.45)';cx.fill();
+function avatar(n,x,y,r,alpha=1){const p=photo(n);cx.globalAlpha=alpha;cx.beginPath();cx.arc(x,y,r+(p?6:4),0,7);cx.fillStyle=LIGHT?'rgba(0,0,0,.18)':'rgba(0,0,0,.45)';cx.fill();
  if(p){const w=p.im.naturalWidth,s=w*p.s;cx.save();cx.beginPath();cx.arc(x,y,r,0,7);cx.clip();cx.fillStyle=TEAMFILL(n);cx.fill();cx.drawImage(p.im,(w-s)/2,0,s,s,x-r,y-r,2*r,2*r);cx.restore();
   cx.beginPath();cx.arc(x,y,r,0,7);cx.lineWidth=3.5;cx.strokeStyle=pcol(n);cx.stroke();
   cx.beginPath();cx.arc(x,y,r+3,0,7);cx.lineWidth=2.5;cx.strokeStyle=TEAMFILL(n);cx.stroke();
-  cx.beginPath();cx.arc(x,y,r+4.75,0,7);cx.lineWidth=1;cx.strokeStyle=HAIRD;cx.stroke();cx.globalAlpha=1;return}
+  cx.beginPath();cx.arc(x,y,r+4.75,0,7);cx.lineWidth=1;cx.strokeStyle=LIGHT?HAIR:HAIRD;cx.stroke();cx.globalAlpha=1;return}
  cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=TEAMFILL(n);cx.fill();cx.lineWidth=3.5;cx.strokeStyle=pcol(n);cx.stroke();
  cx.fillStyle=isF(n)?'#fff':'#000';cx.font=`600 ${Math.round(r*.78)}px Outfit,system-ui`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(ini(n),x,y+.5);cx.textAlign='left';cx.textBaseline='alphabetic';cx.globalAlpha=1}
 let LBL=[];
@@ -340,12 +366,12 @@ function pillLabel(t,x,y,opt={}){cx.font=`${opt.bold?600:500} 12px Outfit,system
  if(opt.dot){cx.beginPath();cx.arc(x+10,y,3.5,0,7);cx.fillStyle=opt.dot;cx.fill()}
  cx.fillStyle=opt.fg||'#000';cx.fillText(t,x+(opt.dot?18:8),y+4)}
 // a white badge with a Material Symbols icon, drawn on the radar
-function badge(icon,color,x,y,r,bg='#fff'){cx.save();cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=6;cx.shadowOffsetY=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=bg;cx.fill();cx.restore();
- cx.fillStyle=color;cx.font=`${Math.round(r*1.5)}px "Material Symbols Rounded"`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(icon,x,y+.5);cx.textAlign='left';cx.textBaseline='alphabetic'}
+function badge(icon,color,x,y,r,bg='#fff'){cx.save();cx.shadowColor=LIGHT?'rgba(0,0,0,.25)':'rgba(0,0,0,.45)';cx.shadowBlur=6;cx.shadowOffsetY=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=bg;cx.fill();cx.restore();
+ cx.fillStyle=color;cx.font=`${Math.round(r*1.3)}px ${MAPICON}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(icon,x,y+.5);cx.textAlign='left';cx.textBaseline='alphabetic'}
 function nade(type,x,y,r){if(type==='Smoke'){cx.beginPath();cx.arc(x,y,r*2.1,0,7);cx.fillStyle='rgba(236,239,241,.55)';cx.fill();cx.strokeStyle='rgba(255,255,255,.95)';cx.lineWidth=1.5;cx.stroke()}
- badge(NIC[type]||'circle',NAD[type]||'#888',x,y,r*1.2)}
+ badge(NIC[type]||'circle',NAD[type]||'#888',x,y,r*1.55)}
 // kill (green crosshair) or death (red skull) marker
-function X(x,y,c,s=6){const kill=c==='kill';badge(kill?'my_location':'skull',kill?KILLC:DEATHC,x,y,s+3)}
+function X(x,y,c,s=6){const kill=c==='kill';badge(kill?'my_location':'skull',kill?KILLC:DEATHC,x,y,s+5)}
 function pathLine(path,tk,color,alpha,w){if(!path.length)return;cx.strokeStyle='rgba(0,0,0,.45)';cx.globalAlpha=alpha;cx.lineWidth=w+3;cx.lineJoin='round';cx.lineCap='round';
  const pts=[];for(const q of path){if(q[0]>tk)break;pts.push(tf(q[1],q[2]))}if(pts.length<2){cx.globalAlpha=1;return}
  const line=()=>{cx.beginPath();cx.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)cx.lineTo(...pts[i])};line();cx.stroke();cx.strokeStyle=color;cx.lineWidth=w;line();cx.stroke();cx.globalAlpha=1;cx.lineCap='butt'}
@@ -353,11 +379,11 @@ function traj(n,c,alpha){cx.setLineDash([2,6]);cx.lineCap='round';cx.strokeStyle
 const posAt=(path,tk)=>{let p=path[0];for(const q of path){if(q[0]>tk)break;p=q}return p};
 /* ---------- main draw ---------- */
 function draw(){if(!CW)return;G=geo();LBL=[];cx.clearRect(0,0,CW,CH);
- const im=imgs[M];if(im&&im.complete&&im.naturalWidth){cx.save();cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=40;cx.shadowOffsetY=10;cx.drawImage(im,G.ox,G.oy,1024*G.S,1024*G.S);cx.restore()}
+ const im=imgs[M];if(im&&im.complete&&im.naturalWidth){cx.save();cx.shadowColor=LIGHT?'rgba(0,0,0,.18)':'rgba(0,0,0,.6)';cx.shadowBlur=LIGHT?28:40;cx.shadowOffsetY=LIGHT?8:10;cx.drawImage(im,G.ox,G.oy,1024*G.S,1024*G.S);cx.restore()}
  if(MODE==='all')return drawAll();
  const r=rnd();if(!r)return;const tk=T*64,sh=shownList();
  if(show.others){const dead=new Set(r.allkills.filter(k=>k.t<=T).map(k=>k.victim));for(const o of r.others){if(sh.includes(o.name)||dead.has(o.name)||!o.path.length)continue;const q=posAt(o.path,tk);const[a,b]=tf(q[1],q[2]);cx.beginPath();cx.arc(a,b,4.5,0,7);cx.fillStyle=o.side==='CT'?'#6db6ff':'#ffb547';cx.globalAlpha=.8;cx.fill();cx.globalAlpha=1}}
- if(r.bomb&&r.bomb.t<=T&&r.bomb.x!=null){const[a,b]=tf(r.bomb.x,r.bomb.y);badge('bomb',DEATHC,a,b,11);pillLabel('Bomb '+fmt(r.bomb.t),a+16,b,{dot:DEATHC})}
+ if(r.bomb&&r.bomb.t<=T&&r.bomb.x!=null){const[a,b]=tf(r.bomb.x,r.bomb.y);badge('bomb',DEATHC,a,b,13);pillLabel('Bomb '+fmt(r.bomb.t),a+18,b,{dot:DEATHC})}
  // paths + utility under avatars
  const rs=sh.map(n=>[n,V(n).rounds.find(x=>x.n===r.n)]).filter(x=>x[1]);
  for(const[n,pr]of rs){const c=pcol(n),f=n===P;if(show.path)pathLine(pr.path,tk,c,f?1:.85,f?3.4:2.6);
@@ -431,7 +457,7 @@ function below(){const v=V();document.querySelectorAll('.fpn').forEach(e=>e.text
  $('rtable').innerHTML=`<tr><th>Rd</th><th>Side</th><th>Result</th><th class="n">Equip</th><th>Route</th><th>Utility</th><th class="n">K</th><th>Death</th></tr>`+v.rounds.map((r,i)=>`<tr data-i="${i}" class="${MODE==='round'&&i===R?'on':''}"><td>${r.n}</td><td class="${sc(r.side)}">${sl(r.side)}</td><td class="${r.won?'w':'l'}">${r.won?'Won':'Lost'}</td><td class="n">$${(r.equip||0).toLocaleString()}</td><td class="mut">${esc(r.places.slice(0,5).join(' → '))}</td><td>${r.nades.map(n=>`<span title="${esc(n.type+': '+n.from+' → '+n.to)}">${nic(n.type)}</span>`).join('')||'<span class="mut">none</span>'}</td><td class="n">${r.kills.length||''}</td><td class="mut">${r.death?fmt(r.death.t)+' · '+esc(r.death.vplace):''}</td></tr>`).join('');
  document.querySelectorAll('#rtable tr[data-i]').forEach(tr=>tr.onclick=()=>{MODE='round';R=+tr.dataset.i;T=0;render();scrollTo({top:0,behavior:'smooth'})});
  $('lineups').innerHTML=`<tr><th>Side</th><th>Type</th><th>From → To</th><th class="n">×</th></tr>`+(v.lineups.map(l=>`<tr><td class="${sc(l.side)}">${sl(l.side)}</td><td>${nic(l.type)} ${l.type}</td><td>${esc(l.from)} → ${esc(l.to)}</td><td class="n">${l.count}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">No repeated throws</td></tr>')}
-function render(){if(!SHOWN.has(P))SHOWN.add(P);const n=V().rounds.length;if(R>=n)R=n-1;topnav();hero();roster();layers();legend();bottom();right();below();draw()}
+function render(){if(!SHOWN.has(P))SHOWN.add(P);$('stage').style.setProperty('--radar',`url("${D[M].radar}")`);const n=V().rounds.length;if(R>=n)R=n-1;topnav();hero();roster();layers();legend();bottom();right();below();draw()}
 /* ---------- zoom & pan ---------- */
 function zoomAt(f,mx=CW/2,my=CH/2){const nz=Math.min(6,Math.max(.6,Z*f)),k=nz/Z;const fr=frame(),cxm=(fr.x0+fr.x1)/2+PX,cym=(fr.y0+fr.y1)/2+PY;
  PX+=(mx-cxm)*(1-k);PY+=(my-cym)*(1-k);Z=nz;draw()}
@@ -440,6 +466,7 @@ let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];c
 cv.addEventListener('pointermove',e=>{if(!drag)return;PX+=e.clientX-drag[0];PY+=e.clientY-drag[1];drag=[e.clientX,e.clientY];draw()});
 cv.addEventListener('pointerup',()=>{drag=null;cv.classList.remove('drag')});
 $('zin').onclick=()=>zoomAt(1.3);$('zout').onclick=()=>zoomAt(1/1.3);$('zreset').onclick=()=>{Z=1;PX=PY=0;draw()};
+$('ztheme').onclick=()=>{LIGHT=!LIGHT;try{localStorage.setItem(SK,LIGHT?'light':'dark')}catch(e){}applyStage();draw()};applyStage();
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key===' '){e.preventDefault();$('play')?.click()}if(e.key==='ArrowRight'&&MODE==='round')$('next')?.click();if(e.key==='ArrowLeft'&&MODE==='round')$('prev')?.click()});
 addEventListener('resize',resize);
 {const all=D[M].rounds[0].players.map(p=>p.name);if(!all.includes(P)){P=players()[TA()][0];SHOWN=new Set([P])}}
