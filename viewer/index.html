@@ -409,7 +409,7 @@ function avatar(n,x,y,r,alpha=1){const p=photo(n),c=sideCol(n);cx.globalAlpha=al
  cx.globalAlpha=1}
 let LBL=[];
 function pillLabel(t,x,y,opt={}){if(opt.dot&&!opt.bg){opt.bg='rgba(17,19,19,.94)';opt.fg='#fff'}// event labels: dark chips like the icons; player names stay white
- cx.font=`${opt.bold?600:500} 12px "Red Hat Text",system-ui`;const w=cx.measureText(t).width+16,h=21;
+ cx.font=`${opt.bold?600:500} 12px "Red Hat Text",system-ui`;const w=cx.measureText(t).width+(opt.dot?26:16),h=21; // 8px padding each side, plus the dot and its gap when there is one
  let n=0;while(n<8&&LBL.some(([a,b,ww])=>x<a+ww&&x+w>a&&Math.abs(b-y)<h+2)){y+=h+3;n++}LBL.push([x,y,w]);
  cx.save();cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=6;cx.shadowOffsetY=1;cx.beginPath();cx.roundRect(x,y-h/2,w,h,h/2);cx.fillStyle=opt.bg||'rgba(255,255,255,.97)';cx.fill();cx.restore();if(opt.ring){cx.strokeStyle=opt.ring;cx.lineWidth=2;cx.stroke()}
  if(opt.dot){cx.beginPath();cx.arc(x+10,y,3.5,0,7);cx.fillStyle=opt.dot;cx.fill()}
