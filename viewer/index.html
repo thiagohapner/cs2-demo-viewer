@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script>try{const t=localStorage.getItem("rl.theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><script>(()=>{let t="dark";try{if(localStorage.getItem("rl.theme")==="light")t="light"}catch(e){}document.documentElement.dataset.theme=t})()</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RadarLab · CS2 demo viewer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300..900&family=Red+Hat+Mono:wght@300..700&family=Red+Hat+Text:wght@300..700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block" rel="stylesheet">
@@ -43,17 +43,19 @@ select.focus{appearance:none;-webkit-appearance:none;border:0;border-radius:var(
  background:var(--surface-sunken) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 13px center}
 .glass select.focus{color:var(--ink-on-stage);background-color:rgba(255,255,255,.12);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
 select.focus option{color:#000;background:#fff}
-#matchsel{max-width:230px}
+#matchsel{max-width:300px}
+/* one shared width for the replay screen (max 1480px, centred): team panels line up with the playback bar */
+:root{--edge:max(var(--space-6),calc((100% - 1480px)/2))}
 /* header and title, on the bare stage */
-.top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:var(--space-4);padding:18px var(--space-6)}
+.top{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:var(--space-4);padding:18px var(--edge)}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink-on-stage-bare);text-decoration:none;flex:1;font:600 20px/1 var(--font-display);letter-spacing:-.03em}
 .brand sup{font-size:.32em;font-weight:400;vertical-align:top;position:relative;top:-.2em;margin-left:.08em}
 .seg{display:flex;align-items:center;gap:2px;padding:4px;border-radius:var(--radius-pill)}
 .seg .sep{width:1px;height:20px;background:rgba(255,255,255,.2);margin:0 4px}
 .topr{flex:1;display:flex;justify-content:flex-end;gap:10px;align-items:center}
-.hero{position:absolute;top:74px;left:0;right:0;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:0 var(--space-6);pointer-events:none}
+.hero{position:absolute;top:74px;left:0;right:0;z-index:5;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:20px;padding:0 var(--edge);pointer-events:none}
 .hero>*{pointer-events:auto}
-.hero h1{margin:8px 0 0}.rl-map-title small{color:var(--ink-muted)}
+.hero h1{margin:4px 0 0}.hero .score{justify-self:center}.rl-map-title small{color:var(--ink-muted)}
 .thm{width:var(--control-md);height:var(--control-md);border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;flex:none}.thm:hover{background:rgba(78,84,82,.8)}
 .score{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 20px;border-radius:var(--radius-lg);font:500 15px/20px var(--font-text)}
 .score b{font:500 34px/1 var(--font-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -63,13 +65,13 @@ select.focus option{color:#000;background:#fff}
 #cv{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:grab;touch-action:none}#cv.drag{cursor:grabbing}
 .arena::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(transparent,var(--surface-page));z-index:2;pointer-events:none}
 /* team lists: smoked glass on the stage */
-.team{position:absolute;top:250px;width:290px;z-index:3;padding:var(--space-3);border-radius:var(--radius-lg);max-height:calc(100% - 274px);overflow:auto;scrollbar-width:none}
-#teamA{left:var(--space-6)}#teamB{right:var(--space-6)}
+.team{position:absolute;top:150px;width:290px;z-index:3;padding:var(--space-3);border-radius:var(--radius-lg);max-height:calc(100% - 258px);overflow:auto;scrollbar-width:none}
+#teamA{left:var(--edge)}#teamB{right:var(--edge)}
 .teamhd{display:flex;justify-content:space-between;align-items:center;margin:4px 8px 10px}
 .teamhd b{font:500 17px/22px var(--font-display)}.teamhd .sc{font:500 24px/1 var(--font-display);font-variant-numeric:tabular-nums}
 .prow{display:grid;grid-template-columns:40px 1fr auto;gap:var(--space-3);align-items:center;padding:var(--space-2);border-radius:var(--radius-sm);cursor:pointer;transition:background .15s,color .15s}
 .prow:hover{background:rgba(255,255,255,.12)}
-.prow.on{background:var(--glass-stage-active);color:#000}.prow.on .mut{color:rgba(0,0,0,.6)}
+.prow.on{background:var(--glass-stage-active);color:#000}.prow+.prow{margin-top:4px}.prow.on .mut{color:rgba(0,0,0,.6)}
 .prow .nm{font:500 15px/20px var(--font-text)}.prow .mut{font-size:12px;line-height:16px}
 .prow .kd{font:500 13px/18px var(--font-mono);font-variant-numeric:tabular-nums;text-align:right}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--font-display);letter-spacing:.02em;border:3px solid;flex:none}
@@ -77,26 +79,27 @@ select.focus option{color:#000;background:#fff}
 .av.lg{width:56px;height:56px;font-size:15px;border-width:4px}
 .av.ph{background-size:cover;background-position:center}
 /* controls on the stage */
-.layers{position:absolute;top:80px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:var(--radius-pill);z-index:3}
-.layers .pill.on{box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.zoom{position:absolute;right:328px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:var(--radius-pill);z-index:3}
+/* "Show" menu: map layers as checkboxes, smoked glass under the Show button */
+.menu{position:fixed;z-index:20;display:flex;flex-direction:column;gap:2px;min-width:200px;padding:6px;border-radius:var(--radius-md)}.menu[hidden]{display:none}
+.chk{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--radius-sm);cursor:pointer;font:500 13px/18px var(--font-text);color:var(--ink-on-stage)}
+.chk:hover{background:rgba(255,255,255,.12)}.chk input{width:16px;height:16px;margin:0;accent-color:var(--accent-stage);cursor:pointer}
+/* under the map: the zoom hint and the zoom buttons in one row */
+.mapctl{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:12px}
+.zoom{display:flex;gap:2px;padding:4px;border-radius:var(--radius-pill)}
 .zoom button{width:38px;height:38px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center;color:var(--ink-on-stage)}.zoom button:hover{background:rgba(255,255,255,.12)}
-.legend{position:absolute;left:50%;bottom:98px;transform:translateX(-50%);z-index:3;display:flex;gap:14px;padding:7px 16px;border-radius:var(--radius-pill);font:500 12px/16px var(--font-text)}
-.legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}.legend .ms{font-size:16px}
-.bottom{position:absolute;left:338px;right:338px;bottom:var(--space-6);display:flex;align-items:center;gap:var(--space-3);padding:8px 16px 8px 8px;border-radius:var(--radius-pill);z-index:3}
+.bottom{position:absolute;left:var(--edge);right:var(--edge);bottom:var(--space-6);display:flex;align-items:center;gap:var(--space-3);padding:8px 16px 8px 8px;border-radius:var(--radius-pill);z-index:3}
 .rnd{display:flex;align-items:center;gap:6px}
 .circ{width:var(--control-md);height:var(--control-md);border-radius:50%;display:grid;place-items:center;border:0;background:rgba(255,255,255,.12);cursor:pointer;flex:none;color:var(--ink-on-stage);transition:background .15s}
 .circ:hover{background:rgba(255,255,255,.22)}.circ.acc{background:var(--glass-stage-active);color:#000}
 .big{display:flex;flex-direction:column;align-items:center;min-width:56px;line-height:1.1}.big b{font:500 24px/26px var(--font-display);font-variant-numeric:tabular-nums}
-.big span{font:500 10px/12px var(--font-mono);color:var(--ink-on-stage-muted);text-transform:uppercase;letter-spacing:.06em}
-.tline{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
-.dots{display:flex;gap:3px}.dots i{flex:1;height:6px;border-radius:3px;cursor:pointer;opacity:.45}.dots i.on{opacity:1;outline:2px solid var(--ink-on-stage);outline-offset:1px}
+.big>span{font:500 10px/12px var(--font-mono);color:var(--ink-on-stage-muted);text-transform:uppercase;letter-spacing:.06em}
+.tline{flex:1;display:flex;align-items:center;gap:10px;min-width:0}.big b .rl-dim{font-size:15px}.glass .rl-dim{color:var(--ink-on-stage-dim)}
 input[type=range]{width:100%;accent-color:var(--accent);margin:0}
 .tl{font:500 12px/16px var(--font-mono);color:var(--ink-on-stage-muted);min-width:36px;font-variant-numeric:tabular-nums}
 .bottom input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
 .bottom input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink-on-stage);box-shadow:0 0 0 3px var(--accent-stage);cursor:pointer}
 .bottom input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--ink-on-stage);box-shadow:0 0 0 3px var(--accent-stage);cursor:pointer}
-.hint{position:absolute;left:50%;bottom:146px;transform:translateX(-50%);z-index:4;font:400 12px/16px var(--font-text);color:var(--ink-on-stage-bare);opacity:.6;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.hint{font:400 12px/16px var(--font-text);color:var(--ink-on-stage-bare);opacity:.6;pointer-events:none;transition:opacity .4s;white-space:nowrap}
 /* panels below the stage: solid cards on the page */
 .panels{display:grid;grid-template-columns:1.15fr 1.15fr 1fr 1fr;gap:var(--space-4);padding:6px var(--space-6) 0;align-items:start;position:relative;z-index:3}
 .pcard{padding:var(--space-5)}.pcard h3{margin:0 0 var(--space-4);font:500 20px/26px var(--font-display);display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -136,24 +139,24 @@ body.dragging .dropzone{display:grid}
  .team{position:static;width:auto;max-height:none;background:var(--surface-raised);color:var(--ink);box-shadow:var(--shadow-card);backdrop-filter:none;-webkit-backdrop-filter:none}
  .team::before{display:none}.team .mut,.team .caps{color:var(--ink-muted)}
  .team .prow:hover{background:var(--surface-sunken)}.team .prow.on{background:var(--surface-inverse);color:var(--ink-inverse)}.team .prow.on .mut{color:inherit;opacity:.65}
- .zoom{right:var(--space-6)}.bottom{left:var(--space-6);right:var(--space-6);bottom:auto;top:calc(100vh - 90px)}
- .legend{bottom:auto;top:calc(100vh - 140px)}.hint{bottom:auto;top:calc(100vh - 178px)}
- .panels{grid-template-columns:repeat(2,minmax(0,1fr))}.below{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:56px;line-height:1}}
+ .bottom{left:var(--space-6);right:var(--space-6);bottom:auto;top:calc(100vh - 90px)}
+ .mapctl{bottom:auto;top:calc(100vh - 146px)}
+ .panels{grid-template-columns:repeat(2,minmax(0,1fr))}.below{grid-template-columns:minmax(0,1fr)}}
 /* phone: one column on the page; the map is a square stage, its controls move below it as flat smoked glass */
 @media (max-width:760px){
  .top{position:relative;flex-wrap:wrap;padding:12px 12px 4px}.brand{color:var(--ink)}.topr{flex:0}
- .seg{order:3;width:100%;overflow-x:auto;scrollbar-width:none;background:var(--surface-raised);box-shadow:var(--shadow-card);backdrop-filter:none;-webkit-backdrop-filter:none}
- .seg::before{display:none}.seg .sep{background:var(--line)}.seg .pill{color:var(--ink-muted)}.seg .pill:hover{color:var(--ink);background:var(--surface-sunken)}
+ .seg{order:3;width:100%;flex-wrap:wrap;justify-content:center;border-radius:22px;background:var(--surface-raised);box-shadow:var(--shadow-card);backdrop-filter:none;-webkit-backdrop-filter:none}
+ .seg::before{display:none}.seg .sep{display:none}.seg #matchsel{flex:1 1 100%;max-width:none}.seg .pill{color:var(--ink-muted)}.seg .pill:hover{color:var(--ink);background:var(--surface-sunken)}
  .seg .pill.on{background:var(--surface-inverse);color:var(--ink-inverse)}
  .seg select.focus{color:var(--ink);background-color:var(--surface-sunken);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
- .hero{position:relative;top:auto;padding:10px 12px 12px;flex-wrap:wrap}.hero h1{font-size:44px;line-height:1}
+ .hero{position:relative;top:auto;padding:10px 12px 12px;grid-template-columns:1fr;gap:10px}
  .score{padding:8px 10px 8px 14px;font-size:13px}.score b{font-size:26px}
  .arena{display:flex;flex-direction:column;gap:12px;padding:0 12px;background:none}
  #cv{position:relative;height:calc(100vw - 24px);flex:none;border-radius:var(--radius-xl)}
  .arena::after,.hint{display:none}.team{order:5}
- .layers,.bottom,.zoom,.legend{position:relative;inset:auto;transform:none;margin:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .bottom,.mapctl{position:relative;inset:auto;transform:none;margin:0}.bottom,.zoom{backdrop-filter:none;-webkit-backdrop-filter:none}
  .arena .glass::before{display:none}
- .layers{order:-1;flex-wrap:wrap;justify-content:center;border-radius:20px}.legend{flex-wrap:wrap;gap:10px;order:3;border-radius:20px}.zoom{flex-direction:row;align-self:flex-end;order:2}
+ .mapctl{order:2;align-self:center}
  .bottom{flex-wrap:wrap;border-radius:22px;order:1}.tline{flex-basis:100%}
  .panels{grid-template-columns:minmax(0,1fr);padding:12px 12px 0;gap:12px}.below{padding:12px 12px 40px;gap:12px}}
 </style></head><body>
@@ -163,18 +166,14 @@ body.dragging .dropzone{display:grid}
   <div class="topr"><button class="thm glass" id="theme"></button><button class="cta" id="addmatch" onclick="chooseDemos()" title="Pick .dem files (or drop them anywhere on the page)"><span class="ms">add</span>Add match</button></div>
 </header>
 <section class="hero" id="hero">
-  <div><div style="display:flex;gap:6px"><span class="tag accent" id="maptag"></span><span class="tag glass">Demo replay</span></div>
-  <h1 class="rl-map-title" id="mapname"></h1></div>
+  <div><h1 class="rl-map-title" id="mapname"></h1></div>
   <div class="score glass" id="score"></div>
 </section>
 <main class="arena" id="arena">
     <canvas id="cv"></canvas>
   <aside class="team glass" id="teamA"></aside>
-    <div class="layers glass" id="layers"></div>
-    <div class="legend glass" id="legend"></div>
-    <div class="zoom glass"><button id="zin" title="Zoom in"><span class="ms">add</span></button><button id="zout" title="Zoom out"><span class="ms">remove</span></button><button id="zreset" title="Reset view"><span class="ms">fit_screen</span></button></div>
+    <div class="mapctl"><span class="hint" id="hint">Drag to move · pinch or Ctrl + scroll to zoom</span><div class="zoom glass"><button id="zin" title="Zoom in"><span class="ms">add</span></button><button id="zout" title="Zoom out"><span class="ms">remove</span></button><button id="zreset" title="Reset view"><span class="ms">fit_screen</span></button></div></div>
     <div class="bottom glass" id="bottom"></div>
-    <div class="hint" id="hint">Drag to move · pinch or Ctrl + scroll to zoom</div>
   <aside class="team glass" id="teamB"></aside>
 </main>
 <section class="panels" id="right"></section>
@@ -302,9 +301,11 @@ const NAD={Smoke:TOK('util-smoke'),Flash:TOK('util-flash'),HE:TOK('util-he'),Mol
 const NIC={Smoke:'smoke',Flash:'flash',HE:'he',Molotov:'molotov',Incendiary:'incendiary',Decoy:'decoy'};
 let KILLC=TOK('util-kill'),DEATHC=TOK('util-death');const ic=(n,c)=>RL_ICONS[n]?rlIcon(n,c):`<span class="ms"${c?` style="color:${c}"`:''}>${n}</span>`,nic=t=>ic(NIC[t]||'circle',NAD[t]);
 const GC={yellow:'#f7e23a',green:'#3fd36b',orange:'#ff9a2e',purple:'#b25cff',blue:'#45a6ff'};
-let P='yuurih',M=Object.keys(D).sort((a,b)=>D[a].order-D[b].order).at(-1),R=0,T=0,MODE='round',playing=false,ALLSIDE='CT',SHOWN=new Set(['yuurih']);
+// each map of a match is its own replay; the last one opened is remembered by its label
+const MAPS=Object.keys(D).sort((a,b)=>D[a].order-D[b].order);
+let P=null,M=(()=>{let l=null;try{l=localStorage.getItem('cs2dv.map')}catch(e){}return MAPS.find(k=>D[k].label===l)||MAPS[0]})(),R=0,T=0,MODE='round',playing=false,ALLSIDE='CT',SHOWN=new Set();
 let Z=1,PX=0,PY=0,CW=0,CH=0;
-const show={path:true,nades:true,kills:true,others:false};
+const show={path:true,nades:true,kills:true,others:true};
 const cv=document.getElementById('cv'),cx=cv.getContext('2d'),imgs={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -354,7 +355,7 @@ const VC={};function V(PP=P){const key=M+'|'+PP;if(VC[key])return VC[key];const 
 const rnd=()=>V().rounds[R];
 const shownList=()=>{const s=[...SHOWN];return s.sort((a,b)=>(a===P)-(b===P))};
 /* ---------- geometry ---------- */
-function frame(){const w=innerWidth;if(w>1180)return{x0:338,x1:CW-338,y0:132,y1:CH-142};if(w>760)return{x0:70,x1:CW-70,y0:132,y1:CH-190};return{x0:6,x1:CW-6,y0:6,y1:CH-6}}
+function frame(){const w=innerWidth;if(w>1180){const e=Math.max(24,(CW-1480)/2);return{x0:e+314,x1:CW-e-314,y0:132,y1:CH-150}}if(w>760)return{x0:70,x1:CW-70,y0:132,y1:CH-190};return{x0:6,x1:CW-6,y0:6,y1:CH-6}}
 // RADAR BLEED (docs/radar-bleed.md): the canvas paints the whole stage, back to front:
 // stage gradient, dot grid, a blurred enlarged copy of the radar (the bleed), a vignette to the stage edge, then the radar itself.
 // Colours and the radar treatment come from the design-system tokens (stage-*, map-filter, map-blend, map-opacity, map-shadow).
@@ -426,11 +427,11 @@ function draw(){if(!CW)return;G=geo();LBL=[];cx.clearRect(0,0,CW,CH);
  if(MODE==='all')return drawAll();
  const r=rnd();if(!r)return;const tk=T*64,sh=shownList();
  if(show.others){const dead=new Set(r.allkills.filter(k=>k.t<=T).map(k=>k.victim));for(const o of r.others){if(sh.includes(o.name)||dead.has(o.name)||!o.path.length)continue;const q=posAt(o.path,tk);const[a,b]=tf(q[1],q[2]);avatar(o.name,a,b,9,.9)}} // other players: just their avatar (photo or initials), no path or utility
- if(r.bomb&&r.bomb.t<=T&&r.bomb.x!=null){const[a,b]=tf(r.bomb.x,r.bomb.y);badge('c4',DEATHC,a,b,13);pillLabel('Bomb '+fmt(r.bomb.t),a+18,b,{dot:DEATHC})}
+ if(r.bomb&&r.bomb.t<=T&&r.bomb.x!=null){const[a,b]=tf(r.bomb.x,r.bomb.y);badge('c4',DEATHC,a,b,13);pillLabel('Bomb',a+18,b,{dot:DEATHC})}
  // paths + utility under avatars
  const rs=sh.map(n=>[n,V(n).rounds.find(x=>x.n===r.n)]).filter(x=>x[1]);
  for(const[n,pr]of rs){const f=n===P,c=pathCol(f,pr.side);if(show.path)pathLine(pr.path,tk,c,1,f?3.4:2.6);
-  if(show.nades)for(const g of pr.nades){if(g.t>T)continue;traj(g,c,.9);const[a,b]=tf(g.x1,g.y1);nade(g.type,a,b,7);if(f)pillLabel(`${g.type} ${fmt(g.t)}`,a+12,b,{dot:NAD[g.type]})}}
+  if(show.nades)for(const g of pr.nades){if(g.t>T)continue;traj(g,c,.9);const[a,b]=tf(g.x1,g.y1);nade(g.type,a,b,7);if(f)pillLabel(g.type,a+12,b,{dot:NAD[g.type]})}}
  for(const[n,pr]of rs){if(show.kills)for(const k of pr.kills)if(k.t<=T&&k.vx!=null){const[a,b]=tf(k.vx,k.vy);X(a,b,'kill')}}
  for(const[n,pr]of rs){const f=n===P;
   if(pr.death&&pr.death.t<=T){if(pr.death.vx!=null){const[a,b]=tf(pr.death.vx,pr.death.vy);avatar(n,a,b,f?12:10,.45);X(a,b,'death',8)}continue}
@@ -441,34 +442,45 @@ function drawAll(){for(const n of shownList()){const f=n===P,c=pathCol(f,ALLSIDE
  if(show.nades)for(const r of rs)for(const g of r.nades){traj(g,c,.3);const[a,b]=tf(g.x1,g.y1);nade(g.type,a,b,6)}
  if(show.kills)for(const r of rs){for(const k of r.kills)if(k.vx!=null){const[a,b]=tf(k.vx,k.vy);X(a,b,'kill',5)}if(r.death&&r.death.vx!=null){const[a,b]=tf(r.death.vx,r.death.vy);X(a,b,'death',5)}}}}
 /* ---------- UI ---------- */
-function topnav(){const cur=LIST.find(m=>m.id===MATCH);
- $('topnav').innerHTML=(LIST.length>1||cur?.src==='db'?`<select class="focus" id="matchsel" title="Match">${LIST.map(m=>`<option value="${esc(m.id)}" ${m.id===MATCH?'selected':''}>${esc(m.title)} · ${esc(m.added)}</option>`).join('')}${cur?.src==='db'?'<option disabled>──────────</option><option value="__remove">Remove this match…</option>':''}</select>`:'')+
- (LIST.length>1||cur?.src==='db'?'<span class="sep"></span>':'')+Object.keys(D).sort((a,b)=>MAPNO[a]-MAPNO[b]).map(k=>`<button class="pill ${k===M?'on':''}" data-k="${k}">${MN[k]}</button>`).join('')+'<span class="sep"></span>'+
- [['round','Replay'],['all','All rounds']].map(([k,l])=>`<button class="pill ${k===MODE?'on':''}" data-m="${k}">${l}</button>`).join('');
- $('topnav').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{M=b.dataset.k;R=0;T=0;Z=1;PX=PY=0;render()});
+function topnav(){const cur=LIST.find(m=>m.id===MATCH),dup=t=>LIST.filter(m=>m.title===t).length>1,SEP='::';
+ const opts=LIST.flatMap(m=>(m.id===MATCH?MAPS.map(k=>D[k].label):(m.maps||[])).map(l=>`<option value="${esc(m.id+SEP+l)}" ${m.id===MATCH&&l===D[M].label?'selected':''}>${esc(m.title)}${dup(m.title)?' ('+esc(m.added)+')':''} · ${esc(l)}</option>`)).join('');
+ $('topnav').innerHTML=`<select class="focus" id="matchsel" title="Replay">${opts}${cur?.src==='db'?'<option disabled>──────────</option><option value="__remove">Remove this match…</option>':''}</select><span class="sep"></span>`+
+ [['round','Replay'],['all','All rounds']].map(([k,l])=>`<button class="pill ${k===MODE?'on':''}" data-m="${k}">${l}</button>`).join('')+
+ `<span class="sep"></span><button class="pill" id="showbtn" aria-haspopup="true" aria-expanded="false" title="Choose what the map shows">${ic('tune')}Show${ic('expand_more')}</button>`;
  $('topnav').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;render()});
- if($('matchsel'))$('matchsel').onchange=e=>{const v=e.target.value;if(v==='__remove'){e.target.value=MATCH;removeMatch(MATCH);return}pick(v);location.reload()}}
-function hero(){const last=D[M].rounds.at(-1).score;$('maptag').textContent=`Map ${MAPNO[M]}`;const mt=$('mapname');mt.className='rl-map-title'+(MN[M].length>7||innerWidth<=1180?' l':'');mt.innerHTML=`${esc(MN[M])}<small>${esc(D[M].map||'')} · ${D[M].rounds.length} rounds</small>`;
+ $('showbtn').onpointerdown=e=>e.stopPropagation();$('showbtn').onclick=()=>toggleMenu();
+ $('matchsel').onchange=e=>{const v=e.target.value;if(v==='__remove'){e.target.value=MATCH+SEP+D[M].label;removeMatch(MATCH);return}
+  const i=v.indexOf(SEP),id=v.slice(0,i),l=v.slice(i+SEP.length);try{localStorage.setItem('cs2dv.map',l)}catch(e){}
+  if(id!==MATCH){pick(id);location.reload();return}
+  M=MAPS.find(k=>D[k].label===l)||M;R=0;T=0;Z=1;PX=PY=0;playing=false;firstPlayer();render()}}
+// the score at the start of the round shown (round 1 is 0–0); "All rounds" shows the final score
+function scoreNow(){if(MODE==='all')return D[M].rounds.at(-1).score;const n=rnd()?.n??1;return D[M].rounds.find(x=>x.n===n-1)?.score||{}}
+function hero(){const last=scoreNow(),mt=$('mapname');mt.className='rl-map-title'+(innerWidth<=760?' l':'');$('score').title=MODE==='all'?'Final score':'Score at the start of this round';mt.innerHTML=`${esc(MN[M])}<small>${esc(D[M].map||'')} · ${D[M].rounds.length} rounds</small>`;
  $('score').innerHTML=`<span>${esc(TA())}</span><b>${last[TA()]??0}</b><span class="vs"></span><b>${last[TB()]??0}</b><span style="padding-right:8px">${TN(TB())}</span>`;
  document.title=`${D[M].teams.map(t=>D[M].alias[t]||t).join(' vs ')} · RadarLab`}
-function roster(){const tm=players(),last=D[M].rounds.at(-1).score;
+function roster(){const tm=players(),last=scoreNow();
  for(const[id,team]of[['teamA',TA()],['teamB',TB()]]){
   $(id).innerHTML=`<div class="teamhd"><div><b>${TN(team)}</b><div class="caps" style="margin-top:3px">${MODE==='all'?`${sl(ALLSIDE)} rounds`:(()=>{const sd=sideOf((tm[team]||[])[0]);return sd?`${sl(sd)} side`:''})()} · K–D · util</div></div><span class="sc">${last[team]??0}</span></div>`+
   (tm[team]||[]).map(n=>{const v=V(n),on=SHOWN.has(n);return `<div class="prow ${on?'on':''}" data-p="${esc(n)}" title="${on?'Click to remove from map':'Click to add to map'}">${avHTML(n)}<div><div class="nm">${esc(n)}</div><div class="mut" style="font-size:11.5px">${n===P?'Shown in panels':on?'On map':'Click to add'}</div></div><div class="kd"><b>${v.K}</b> – ${v.D}<div class="mut" style="font-size:11.5px">${v.U} util</div></div></div>`}).join('');
   $(id).querySelectorAll('.prow').forEach(b=>b.onclick=()=>{const n=b.dataset.p;if(SHOWN.has(n)){if(SHOWN.size===1)return;SHOWN.delete(n);if(n===P)P=[...SHOWN].pop()}else{SHOWN.add(n);P=n}render()})}}
-function layers(){$('layers').innerHTML='';[['path','Paths'],['nades','Utility'],['kills','Kills & deaths'],['others','Other players']].forEach(([k,l])=>{if(k==='others'&&MODE==='all')return;const b=document.createElement('button');b.className='pill '+(show[k]?'on':'off');b.textContent=l;b.onclick=()=>{show[k]=!show[k];layers();draw()};$('layers').appendChild(b)})}
-function legend(){const m=(n,c)=>rlIcon(n,c,RL_MAP);$('legend').innerHTML=['Smoke','Flash','HE','Molotov','Decoy'].map(t=>`<span>${m(NIC[t],NAD[t])}${t}</span>`).join('')+`<span>${m('c4',DEATHC)}Bomb</span><span>${m('kill',KILLC)}Kill</span><span>${m('death',DEATHC)}Death</span>`}
+function layers(){let m=$('showmenu');
+ if(!m){m=document.createElement('div');m.id='showmenu';m.className='menu glass';m.hidden=true;document.body.appendChild(m);
+  m.addEventListener('pointerdown',e=>e.stopPropagation());addEventListener('pointerdown',()=>toggleMenu(false));
+  addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false)});addEventListener('scroll',()=>toggleMenu(false),{passive:true});addEventListener('resize',()=>toggleMenu(false))}
+ m.innerHTML=[['path','Paths'],['nades','Utility'],['kills','Kills & deaths'],['others','Other players']].filter(([k])=>!(k==='others'&&MODE==='all'))
+  .map(([k,l])=>`<label class="chk"><input type="checkbox" data-k="${k}" ${show[k]?'checked':''}>${l}</label>`).join('');
+ m.querySelectorAll('input').forEach(i=>i.onchange=()=>{show[i.dataset.k]=i.checked;draw()})}
+function toggleMenu(open){const m=$('showmenu'),b=$('showbtn');if(!m||!b)return;open??=m.hidden;m.hidden=!open;b.setAttribute('aria-expanded',open);b.classList.toggle('on',open);if(!open)return;
+ const r=b.getBoundingClientRect(),w=m.offsetWidth;m.style.top=(r.bottom+8)+'px';m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';m.querySelector('input')?.focus()}
 function bottom(){const rs=V().rounds;
  if(MODE==='all'){$('bottom').innerHTML=`<span class="mut" style="padding-left:10px">Every ${esc(P)} round on</span><button class="pill ${ALLSIDE==='CT'?'on':''}" data-s="CT">CT side</button><button class="pill ${ALLSIDE==='TERRORIST'?'on':''}" data-s="TERRORIST">T side</button><span class="mut" style="font-size:11.5px">Each selected player is drawn on their own ${sl(ALLSIDE)} rounds</span>`;
   $('bottom').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ALLSIDE=b.dataset.s;render()});return}
- const r=rnd();
+ const r=rnd(),N=D[M].rounds.length;
  $('bottom').innerHTML=`<button class="circ acc" id="play" title="Play / pause (space)">${ic(playing?'pause':'play_arrow')}</button>
- <div class="rnd"><button class="circ" id="prev" title="Previous round">${ic('chevron_left')}</button><div class="big"><span>${sl(r.side)} · ${r.won?'won':'lost'}</span><b>${r.n}</b><span>Round</span></div><button class="circ" id="next" title="Next round">${ic('chevron_right')}</button></div>
- <div class="tline"><div class="dots">${rs.map((x,i)=>`<i class="${i===R?'on':''}" data-i="${i}" title="Round ${x.n}: ${x.won?'won':'lost'}" style="background:${x.won?'var(--win)':'var(--loss)'}"></i>`).join('')}</div>
- <div style="display:flex;gap:10px;align-items:center"><input type="range" id="t" min="0" max="${r.dur+5}" step="0.5" value="${T}"><span class="tl" id="tl">${fmt(T)}</span>
- <select class="focus" id="spd">${[2,4,8].map(v=>`<option value="${v}" ${v===SPD?'selected':''}>${v}×</option>`).join('')}</select></div></div>`;
+ <div class="rnd"><button class="circ" id="prev" title="Previous round">${ic('chevron_left')}</button><div class="big"><span>${sl(r.side)} · ${r.won?'won':'lost'}</span><b>${r.n}<span class="rl-dim"> / ${N}</span></b><span>Round</span></div><button class="circ" id="next" title="Next round">${ic('chevron_right')}</button></div>
+ <div class="tline"><input type="range" id="t" min="0" max="${r.dur+5}" step="0.5" value="${T}"><span class="tl" id="tl">${fmt(T)}</span>
+ <select class="focus" id="spd">${[2,4,8].map(v=>`<option value="${v}" ${v===SPD?'selected':''}>${v}×</option>`).join('')}</select></div>`;
  $('prev').onclick=()=>{if(R>0){R--;T=0;render()}};$('next').onclick=()=>{if(R<rs.length-1){R++;T=0;render()}};
- $('bottom').querySelectorAll('.dots i').forEach(d=>d.onclick=()=>{R=+d.dataset.i;T=0;render()});
  $('t').oninput=e=>{T=+e.target.value;draw()};$('spd').onchange=e=>SPD=+e.target.value;
  $('play').onclick=()=>{playing=!playing;$('play').innerHTML=ic(playing?'pause':'play_arrow');if(playing){if(T>=r.dur+5)T=0;last=performance.now();requestAnimationFrame(loop)}}}
 let SPD=4,last=0;function loop(n){if(!playing)return;const mx=rnd().dur+5;T+=(n-last)/1000*SPD;last=n;if(T>=mx){T=mx;playing=false;$('play').innerHTML=ic('play_arrow')}$('t').value=T;draw();requestAnimationFrame(loop)}
@@ -500,7 +512,7 @@ function below(){const v=V();document.querySelectorAll('.fpn').forEach(e=>e.text
  $('rtable').innerHTML=`<tr><th>Rd</th><th>Side</th><th>Result</th><th class="n">Equip</th><th>Route</th><th>Utility</th><th class="n">K</th><th>Death</th></tr>`+v.rounds.map((r,i)=>`<tr data-i="${i}" class="${MODE==='round'&&i===R?'on':''}"><td>${r.n}</td><td class="${sc(r.side)}">${sl(r.side)}</td><td class="${r.won?'w':'l'}">${r.won?'Won':'Lost'}</td><td class="n">$${(r.equip||0).toLocaleString()}</td><td class="mut">${esc(r.places.slice(0,5).join(' → '))}</td><td>${r.nades.map(n=>`<span title="${esc(n.type+': '+n.from+' → '+n.to)}">${nic(n.type)}</span>`).join('')||'<span class="mut">none</span>'}</td><td class="n">${r.kills.length||''}</td><td class="mut">${r.death?fmt(r.death.t)+' · '+esc(r.death.vplace):''}</td></tr>`).join('');
  document.querySelectorAll('#rtable tr[data-i]').forEach(tr=>tr.onclick=()=>{MODE='round';R=+tr.dataset.i;T=0;render();scrollTo({top:0,behavior:'smooth'})});
  $('lineups').innerHTML=`<tr><th>Side</th><th>Type</th><th>From → To</th><th class="n">×</th></tr>`+(v.lineups.map(l=>`<tr><td class="${sc(l.side)}">${sl(l.side)}</td><td>${nic(l.type)} ${l.type}</td><td>${esc(l.from)} → ${esc(l.to)}</td><td class="n">${l.count}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">No repeated throws</td></tr>')}
-function render(){if(!SHOWN.has(P))SHOWN.add(P);const n=V().rounds.length;if(R>=n)R=n-1;topnav();hero();roster();layers();legend();bottom();right();below();draw()}
+function render(){if(!SHOWN.has(P))SHOWN.add(P);const n=V().rounds.length;if(R>=n)R=n-1;topnav();hero();roster();layers();bottom();right();below();draw()}
 /* ---------- zoom & pan ---------- */
 function zoomAt(f,mx=CW/2,my=CH/2){const nz=Math.min(6,Math.max(.6,Z*f)),k=nz/Z;const fr=frame(),cxm=(fr.x0+fr.x1)/2+PX,cym=(fr.y0+fr.y1)/2+PY;
  PX+=(mx-cxm)*(1-k);PY+=(my-cym)*(1-k);Z=nz;draw()}
@@ -511,7 +523,9 @@ cv.addEventListener('pointerup',()=>{drag=null;cv.classList.remove('drag')});
 $('zin').onclick=()=>zoomAt(1.3);$('zout').onclick=()=>zoomAt(1/1.3);$('zreset').onclick=()=>{Z=1;PX=PY=0;draw()};
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key===' '){e.preventDefault();$('play')?.click()}if(e.key==='ArrowRight'&&MODE==='round')$('next')?.click();if(e.key==='ArrowLeft'&&MODE==='round')$('prev')?.click()});
 addEventListener('resize',resize);
-{const all=D[M].rounds[0].players.map(p=>p.name);if(!all.includes(P)){P=players()[TA()][0];SHOWN=new Set([P])}}
+// a replay opens following the first player in the left panel, with only that player selected
+function firstPlayer(){P=players()[TA()][0];SHOWN=new Set([P])}
+firstPlayer();
 function themeBtn(){const d=DARK();$('theme').innerHTML=ic(d?'light_mode':'dark_mode');$('theme').title=d?'Switch to light':'Switch to dark'}
 $('theme').onclick=()=>{const t=DARK()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('rl.theme',t)}catch(e){}readTheme();themeBtn();render()};themeBtn();
 render();resize();document.fonts?.ready.then(()=>draw());
