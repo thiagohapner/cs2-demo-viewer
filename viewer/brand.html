@@ -37,6 +37,7 @@ section{position:relative;overflow:hidden}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 14px;font-size:13px}
 /* mark */
 .mark{display:block}
+.ico{width:1em;height:1em;vertical-align:-.15em}
 /* cover */
 .cover{background:#000;color:#fff;min-height:100vh;padding:40px 44px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto}
 .cover .wm{font-size:clamp(64px,9vw,148px);line-height:.92;font-weight:600;letter-spacing:-.03em}
@@ -118,17 +119,17 @@ section{position:relative;overflow:hidden}
    <div style="display:flex;gap:12px;align-items:center;padding:10px 12px"><span class="ms" style="font-size:20px">grid_view</span>Dashboard</div>
    <div style="display:flex;gap:12px;align-items:center;padding:10px 12px"><span class="ms" style="font-size:20px">sports_esports</span>Matches</div>
    <div style="display:flex;gap:12px;align-items:center;padding:10px 12px;background:rgba(255,255,255,.8);border-radius:14px"><span class="ms" style="font-size:20px">query_stats</span>Statistics<span style="margin-left:auto;background:var(--black);color:#fff;border-radius:999px;font-size:11px;padding:2px 8px">12</span></div>
-   <div style="display:flex;gap:12px;align-items:center;padding:8px 12px 8px 26px;color:var(--mut)"><span class="ms" style="font-size:18px">my_location</span>Opening kills<span style="margin-left:auto">4</span></div>
-   <div style="display:flex;gap:12px;align-items:center;padding:8px 12px 8px 26px;color:var(--mut)"><span class="ms" style="font-size:18px">cloud</span>Utility thrown<span style="margin-left:auto">43</span></div>
+   <div style="display:flex;gap:12px;align-items:center;padding:8px 12px 8px 26px;color:var(--mut)"><span data-ico="kill" style="font-size:18px"></span>Opening kills<span style="margin-left:auto">4</span></div>
+   <div style="display:flex;gap:12px;align-items:center;padding:8px 12px 8px 26px;color:var(--mut)"><span data-ico="smoke" style="font-size:18px"></span>Utility thrown<span style="margin-left:auto">43</span></div>
    <div style="display:flex;gap:12px;align-items:center;padding:10px 12px"><span class="ms" style="font-size:20px">trophy</span>Rounds won</div>
   </div>
  </div>
  <div class="glass" style="position:absolute;right:9%;top:14%;border-radius:22px;padding:16px 18px;width:260px">
   <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:10px"><b style="font-weight:500">Utility</b><span style="color:var(--mut)">Round 7</span></div>
   <div style="display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;font-size:13px;align-items:center">
-   <span class="ms" style="font-size:18px">cloud</span><span>Smoke · Xbox</span><span style="color:var(--mut)">0:14</span>
-   <span class="ms" style="font-size:18px;color:#d4b300">flare</span><span>Flash · Long</span><span style="color:var(--mut)">0:22</span>
-   <span class="ms" style="font-size:18px;color:#ef6b3b">local_fire_department</span><span>Molotov · Car</span><span style="color:var(--mut)">0:31</span>
+   <span data-ico="smoke" style="font-size:18px;color:#8A8A8A"></span><span>Smoke · Xbox</span><span style="color:var(--mut)">0:14</span>
+   <span data-ico="flash" style="font-size:18px;color:#D4AA00"></span><span>Flash · Long</span><span style="color:var(--mut)">0:22</span>
+   <span data-ico="molotov" style="font-size:18px;color:#EF8A2B"></span><span>Molotov · Car</span><span style="color:var(--mut)">0:31</span>
   </div>
  </div>
  <div class="glass" style="position:absolute;right:14%;bottom:12%;border-radius:22px;padding:14px 18px;display:flex;gap:18px;align-items:center">
@@ -171,7 +172,7 @@ section{position:relative;overflow:hidden}
 <!-- 6. icons -->
 <section class="grid2" style="margin-top:6px">
  <div class="tile">
-  <div><div class="icons" id="icons"></div><div class="caps" style="color:var(--mut);margin-top:28px;text-align:center">Material Symbols Rounded · filled, weight 500</div></div>
+  <div><div class="icons" id="icons"></div><div class="caps" style="color:var(--mut);margin-top:28px;text-align:center">Game icons: RadarLab originals · interface: Material Symbols Rounded</div></div>
  </div>
  <div class="tile dark">
   <div class="radarbg" style="background-image:url(radars/de_nuke.png);opacity:.55"></div>
@@ -253,7 +254,7 @@ section{position:relative;overflow:hidden}
   <div><div class="caps" style="color:#7FD1AE">01 · Dark map, light frame</div><p style="color:#cfcfcf">The radar sits on a dark stage; everything around it is white and grey. The eye goes to the map first.</p></div>
   <div><div class="caps" style="color:#7FD1AE">02 · One green</div><p style="color:#CFCFCF">Green marks what is selected, won or live. Black is the action you take. Blue and orange are reserved for CT and T.</p></div>
   <div><div class="caps" style="color:#7FD1AE">03 · Liquid glass, only over the map</div><p style="color:#cfcfcf">Playback, layers, zoom and legend float on the map as clear glass with a bright rim, so the match stays visible through them. Everything else is solid.</p></div>
-  <div><div class="caps" style="color:#7FD1AE">04 · Icons for utility</div><p style="color:#CFCFCF">Smoke, flash, HE, fire, kill and death always use the same icon and colour, in the feed, the legend and on the map.</p></div>
+  <div><div class="caps" style="color:#7FD1AE">04 · Icons for utility</div><p style="color:#CFCFCF">Our own CS2-style shapes for smoke, flash, HE, molotov, decoy, bomb, kill and death, with the same icon and colour in the feed, the legend and on the map.</p></div>
  </div>
  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:120px;flex-wrap:wrap;gap:20px">
   <div style="font-size:clamp(48px,8vw,120px);font-weight:600;letter-spacing:-.04em;line-height:.9">Radar<br>Lab<sup style="font-size:.2em;font-weight:400">™</sup></div>
@@ -261,6 +262,7 @@ section{position:relative;overflow:hidden}
  </div>
 </section>
 
+<script src="icons.js"></script>
 <script>
 // The mark: squared crosshair bars, a broken radar ring, and a green pixel at the centre.
 const MARK = 'M-1 -19.5H1a0.8 0.8 0 0 1 0.8 0.8V-7.8a0.8 0.8 0 0 1 -0.8 0.8H-1a0.8 0.8 0 0 1 -0.8 -0.8V-18.7a0.8 0.8 0 0 1 0.8 -0.8Z M-1 7H1a0.8 0.8 0 0 1 0.8 0.8V18.7a0.8 0.8 0 0 1 -0.8 0.8H-1a0.8 0.8 0 0 1 -0.8 -0.8V7.8a0.8 0.8 0 0 1 0.8 -0.8Z M-18.7 -1.8H-7.8a0.8 0.8 0 0 1 0.8 0.8V1a0.8 0.8 0 0 1 -0.8 0.8H-18.7a0.8 0.8 0 0 1 -0.8 -0.8V-1a0.8 0.8 0 0 1 0.8 -0.8Z M7.8 -1.8H18.7a0.8 0.8 0 0 1 0.8 0.8V1a0.8 0.8 0 0 1 -0.8 0.8H7.8a0.8 0.8 0 0 1 -0.8 -0.8V-1a0.8 0.8 0 0 1 0.8 -0.8Z M15.02 6.07A16.2 16.2 0 0 1 6.07 15.02L5.24 12.98A14 14 0 0 0 12.98 5.24Z M-6.07 15.02A16.2 16.2 0 0 1 -15.02 6.07L-12.98 5.24A14 14 0 0 0 -5.24 12.98Z M-15.02 -6.07A16.2 16.2 0 0 1 -6.07 -15.02L-5.24 -12.98A14 14 0 0 0 -12.98 -5.24Z M6.07 -15.02A16.2 16.2 0 0 1 15.02 -6.07L12.98 -5.24A14 14 0 0 0 5.24 -12.98Z';
@@ -273,10 +275,12 @@ document.querySelectorAll('svg[data-mark]').forEach(s => {
 });
 document.querySelectorAll('path[data-mark-path]').forEach(p => p.setAttribute('d', MARK + ' ' + DOT));
 // icon set
-const ICONS = [['cloud', 'Smoke', '#8A8A8A'], ['flare', 'Flash', '#d4b300'], ['explosion', 'HE', '#ef6b3b'], ['local_fire_department', 'Molotov', '#ef8a2b'],
-  ['graphic_eq', 'Decoy', '#8A8A8A'], ['bomb', 'Bomb', '#E5484D'], ['my_location', 'Kill', '#0C9762'], ['skull', 'Death', '#E5484D'],
+// game icons are RadarLab's own (icons.js); interface icons are Material Symbols
+const ICONS = [['smoke', 'Smoke', '#8A8A8A'], ['flash', 'Flash', '#D4AA00'], ['he', 'HE', '#EF6B3B'], ['molotov', 'Molotov', '#EF8A2B'],
+  ['decoy', 'Decoy', '#8A8A8A'], ['c4', 'Bomb', '#E5484D'], ['kill', 'Kill', '#0C9762'], ['death', 'Death', '#E5484D'],
   ['shield', 'Defuse', '#3F86F2'], ['route', 'Route', '#333'], ['payments', 'Economy', '#333'], ['timer', 'Clock', '#333']];
-document.getElementById('icons').innerHTML = ICONS.map(([n, l, c]) => `<div title="${l}"><span class="ms" style="color:${c};font-size:28px">${n}</span></div>`).join('');
+document.getElementById('icons').innerHTML = ICONS.map(([n, l, c]) => `<div title="${l}">${RL_ICONS[n] ? rlIcon(n, c).replace('class="ms ico"', 'class="ico" style="color:' + c + ';font-size:30px"') : `<span class="ms" style="color:${c};font-size:28px">${n}</span>`}</div>`).join('');
+document.querySelectorAll('[data-ico]').forEach(e => { e.outerHTML = rlIcon(e.dataset.ico, e.style.color).replace('class="ms ico"', `class="ico" style="color:${e.style.color};font-size:${e.style.fontSize}"`) });
 // scale the live viewer into the device frames
 function fit() {
   for (const [id, w] of [['lap', 1512], ['ph', 390]]) {
