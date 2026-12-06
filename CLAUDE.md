@@ -2,7 +2,7 @@
 
 ## Design system
 
-The RadarLab design system lives in `design/system/`. Use it for all UI work in `viewer/` and `brand.html`.
+The RadarLab design system lives in `design/system/`. Use it for all UI work in `viewer/`. (The old `viewer/brand.html` page was retired on 2026-12-06; the design system is the brand book.)
 
 - Source of truth: the artifact https://claude.ai/artifact/FFevZtBGZH8QxPcnNyDdEc. `design/system/` is a copy of it. When the user asks to re-sync, copy the artifact's `project/` files over this folder and rebuild `tokens.css`, then copy `tokens.css` to `viewer/ds/tokens.css` and `components/bundle.css` to `viewer/ds/components.css` (the site only publishes `viewer/`, so the viewer loads these copies). Never edit the copy by hand to change the design; change the artifact first.
 - `design/system/README.md` is the brand book (colour roles, type, glass, the stage, do's and don'ts). Read it before restyling anything.
