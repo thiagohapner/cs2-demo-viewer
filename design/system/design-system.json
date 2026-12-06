@@ -1,0 +1,196 @@
+{
+  "v": 3,
+  "layout": "files",
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-06T11:32:00.944Z"
+  },
+  "title": "RadarLab",
+  "namespace": "RadarLab",
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18"
+    },
+    {
+      "name": "react-dom",
+      "version": "18"
+    }
+  ],
+  "sections": {},
+  "groups": [
+    "Logos",
+    "Panel icons",
+    "Map icons"
+  ],
+  "assetGroups": {
+    "Logos": {
+      "name": "Logos",
+      "tile": "l",
+      "order": [
+        "radarlab-mark.svg",
+        "radarlab-mark-inverse.svg"
+      ],
+      "files": {
+        "radarlab-mark.svg": {
+          "name": "radarlab-mark.svg",
+          "blob": "5cf700b20f0a0a94b8683bfc56451034",
+          "size": 1031,
+          "type": "image/svg+xml"
+        },
+        "radarlab-mark-inverse.svg": {
+          "name": "radarlab-mark-inverse.svg",
+          "blob": "6526641cc4cc2d53784a37c21086a44d",
+          "size": 1031,
+          "type": "image/svg+xml"
+        }
+      }
+    },
+    "Panel icons": {
+      "name": "Panel icons",
+      "tile": "s",
+      "order": [
+        "radarlab-smoke.svg",
+        "radarlab-flashbang.svg",
+        "radarlab-he-grenade.svg",
+        "radarlab-molotov.svg",
+        "radarlab-incendiary.svg",
+        "radarlab-decoy.svg",
+        "radarlab-c4-planted.svg",
+        "radarlab-kill.svg",
+        "radarlab-death.svg"
+      ],
+      "files": {
+        "radarlab-smoke.svg": {
+          "name": "radarlab-smoke.svg",
+          "blob": "cabdb033f9c6d6c528bddb87d15d3c29",
+          "size": 1152,
+          "type": "image/svg+xml"
+        },
+        "radarlab-flashbang.svg": {
+          "name": "radarlab-flashbang.svg",
+          "blob": "9e9ce27793507a026c75bf592a412c5b",
+          "size": 1044,
+          "type": "image/svg+xml"
+        },
+        "radarlab-he-grenade.svg": {
+          "name": "radarlab-he-grenade.svg",
+          "blob": "d9fca9f1ef7e834d24c225092d7ab499",
+          "size": 521,
+          "type": "image/svg+xml"
+        },
+        "radarlab-molotov.svg": {
+          "name": "radarlab-molotov.svg",
+          "blob": "5f5e6b1b806a95ac99e1046594280a16",
+          "size": 991,
+          "type": "image/svg+xml"
+        },
+        "radarlab-incendiary.svg": {
+          "name": "radarlab-incendiary.svg",
+          "blob": "2d15e1c524c507e43ea988c0ea2263bb",
+          "size": 1085,
+          "type": "image/svg+xml"
+        },
+        "radarlab-decoy.svg": {
+          "name": "radarlab-decoy.svg",
+          "blob": "e2b0a90a6029ec903ddddd432669428e",
+          "size": 1152,
+          "type": "image/svg+xml"
+        },
+        "radarlab-c4-planted.svg": {
+          "name": "radarlab-c4-planted.svg",
+          "blob": "4868a0d43b0b0ba3eb4b21d90768d1e4",
+          "size": 1933,
+          "type": "image/svg+xml"
+        },
+        "radarlab-kill.svg": {
+          "name": "radarlab-kill.svg",
+          "blob": "7ba3c25c822e14a72360420dfc1470bb",
+          "size": 2435,
+          "type": "image/svg+xml"
+        },
+        "radarlab-death.svg": {
+          "name": "radarlab-death.svg",
+          "blob": "3d698a52ae0843e5deb216c599528361",
+          "size": 994,
+          "type": "image/svg+xml"
+        }
+      }
+    },
+    "Map icons": {
+      "name": "Map icons",
+      "tile": "s",
+      "order": [
+        "map-smoke.svg",
+        "map-flash.svg",
+        "map-he.svg",
+        "map-fire.svg",
+        "map-decoy.svg",
+        "map-c4-planted.svg",
+        "map-kill.svg",
+        "map-death.svg"
+      ],
+      "files": {
+        "map-smoke.svg": {
+          "name": "map-smoke.svg",
+          "blob": "11e62995e5a1e628aaf770a292d2e1e2",
+          "size": 497,
+          "type": "image/svg+xml"
+        },
+        "map-flash.svg": {
+          "name": "map-flash.svg",
+          "blob": "13b66902cf516dc3d7d043419086ad1a",
+          "size": 1172,
+          "type": "image/svg+xml"
+        },
+        "map-he.svg": {
+          "name": "map-he.svg",
+          "blob": "f9aed2a146555e5363940b4489252193",
+          "size": 1196,
+          "type": "image/svg+xml"
+        },
+        "map-fire.svg": {
+          "name": "map-fire.svg",
+          "blob": "6cfbb38385709eaf76fdcb6da21d317d",
+          "size": 622,
+          "type": "image/svg+xml"
+        },
+        "map-decoy.svg": {
+          "name": "map-decoy.svg",
+          "blob": "2ba9ad0b3b6c77654a8e86e4864885b5",
+          "size": 590,
+          "type": "image/svg+xml"
+        },
+        "map-c4-planted.svg": {
+          "name": "map-c4-planted.svg",
+          "blob": "5ff906af6ae57337f842433318df3d42",
+          "size": 1933,
+          "type": "image/svg+xml"
+        },
+        "map-kill.svg": {
+          "name": "map-kill.svg",
+          "blob": "a9a9e022c5992513cd68e95209a9ac7e",
+          "size": 2435,
+          "type": "image/svg+xml"
+        },
+        "map-death.svg": {
+          "name": "map-death.svg",
+          "blob": "8bacc99a481704290e64b3dd49237fac",
+          "size": 994,
+          "type": "image/svg+xml"
+        }
+      }
+    }
+  },
+  "blobs": {},
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "lastChange": {
+    "by": "thiagohapner",
+    "at": "2026-12-06T11:53:19.290Z",
+    "via": "Claude Code",
+    "note": "Tighter corners (cards 18px), lighter stage like the golf reference, light theme default"
+  }
+}

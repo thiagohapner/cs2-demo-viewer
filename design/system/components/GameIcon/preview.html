@@ -1,0 +1,12 @@
+<!-- @dsCard group="Display" height=230 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div', { style: { display: 'flex', gap: 12, flexWrap: 'wrap', flex: '1 1 100%' } }, ['smoke','flash','he','molotov','incendiary','decoy','c4','kill','death'].map(function (n) { return h('span', { key: n, className: 'rl-tile', style: { width: 52, height: 52, display: 'grid', placeItems: 'center', padding: 0 } }, h(R.GameIcon, { name: n, size: 28 })); })), h('div', { className: 'rl-on-stage', style: { padding: 20, flex: '1 1 100%', padding: 14, flex: '1 1 100%' } }, h('div', { style: { display: 'flex', gap: 12 } }, ['smoke','flash','he','fire','decoy','c4','kill','death'].map(function (n) { return h(R.GameIcon, { key: n, name: n, chip: true }); })))));
+</script>
+</body>
+</html>

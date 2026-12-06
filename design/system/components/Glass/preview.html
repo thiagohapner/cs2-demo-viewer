@@ -1,0 +1,12 @@
+<!-- @dsCard group="Layout" height=250 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div', { className: 'rl-on-stage', style: { padding: 20, flex: '1 1 100%', flex: '1 1 440px', minHeight: 180, display: 'grid', placeItems: 'center' } }, h('div', { style: { display: 'flex', gap: 16, alignItems: 'center' } }, h(R.Glass, { surface: 'stage-light', style: { width: 210 } }, h('div', { style: { display: 'grid', gap: 6, font: '500 13px/18px var(--font-text)' } }, h('div', { style: { display: 'flex', justifyContent: 'space-between' } }, 'ADR', h('b', null, '92.4')), h('div', { style: { display: 'flex', justifyContent: 'space-between' } }, 'Opening duels', h('b', null, '4 / 6')), h('div', { style: { display: 'flex', justifyContent: 'space-between' } }, 'Trades', h('b', null, '3')))), h(R.Glass, { surface: 'stage', style: { width: 180 } }, h(R.StatTile, { label: 'Headshots', value: '60%', compact: true })))), h('div', { className: 'rl-on-stage', style: { padding: 20, flex: '1 1 100%', flex: '1 1 220px', minHeight: 180, display: 'grid', placeItems: 'center' } }, h(R.Glass, { surface: 'stage', style: { width: 170, borderRadius: 14, display: 'grid', gap: 8, fontSize: 12 } }, ['smoke', 'flash', 'he', 'molotov', 'c4'].map(function (n) { return h('span', { key: n, style: { display: 'flex', gap: 8, alignItems: 'center' } }, h(R.GameIcon, { name: n, chip: true }), n === 'c4' ? 'Bomb' : n === 'he' ? 'HE grenade' : n.charAt(0).toUpperCase() + n.slice(1)); })))));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!-- @dsCard group="Data" height=210 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h('div', { style: { width: 380, display: 'grid', gap: 22 } }, h(R.Meter, { label: 'Trade efficiency', value: 3.1, valueText: '3.1 / 5' }), h(R.Meter, { label: 'Crosshair placement', value: 4.4, valueText: '4.4 / 5', tone: 'inverse' }))));
+</script>
+</body>
+</html>

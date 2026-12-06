@@ -1,0 +1,12 @@
+<!-- @dsCard group="Brand" height=130 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(R.Logo, { size: 36 }), h('span', { style: { background: 'var(--black)', padding: '14px 18px', borderRadius: 14, display: 'inline-flex' } }, h(R.Logo, { size: 36, tone: 'inverse' })), h('span', { style: { background: 'var(--black)', width: 64, height: 64, borderRadius: 16, display: 'inline-grid', placeItems: 'center' } }, h(R.Logo, { size: 40, tone: 'inverse', wordmark: false }))));
+</script>
+</body>
+</html>

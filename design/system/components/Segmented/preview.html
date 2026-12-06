@@ -1,0 +1,12 @@
+<!-- @dsCard group="Navigation" height=150 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(R.Segmented, { label: 'Section', items: [{ value: 'overview', label: 'Overview', icon: 'grid_view' }, { value: 'replay', label: 'Replay', icon: 'radar' }, { value: 'stats', label: 'Statistics', icon: 'query_stats' }, { value: 'players', label: 'Players', icon: 'groups' }], defaultValue: 'replay' }), h(R.Segmented, { label: 'Range', items: [{ value: 'w', label: 'This week' }, { value: 'm', label: 'Month' }, { value: 'a', label: 'All time' }] }), h('div', { className: 'rl-on-stage', style: { padding: 20, flex: '1 1 100%', padding: 14, display: 'flex', justifyContent: 'center' } }, h(R.Segmented, { surface: 'stage', label: 'Layers', items: [{ value: 'paths', label: 'Paths' }, { value: 'util', label: 'Utility' }, { value: 'kills', label: 'Kills' }, { value: 'heat', label: 'Heatmap' }], defaultValue: 'util' }))));
+</script>
+</body>
+</html>

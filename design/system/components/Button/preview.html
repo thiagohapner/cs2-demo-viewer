@@ -1,0 +1,12 @@
+<!-- @dsCard group="Actions" height=160 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(R.Button, { icon: 'add' }, 'Add match'), h(R.Button, { variant: 'secondary' }, 'Export'), h(R.Button, { variant: 'outline', iconRight: 'expand_more', size: 'sm' }, 'This week'), h(R.Button, { variant: 'ghost', iconRight: 'arrow_outward' }, 'Open the viewer'), h(R.Button, { size: 'sm' }, 'Search'), h(R.Button, { disabled: true }, 'Parsing…'), h('div', { className: 'rl-on-stage', style: { padding: 20, flex: '1 1 100%', padding: 14 } }, h('div', { style: { display: 'flex', gap: 12 } }, h(R.Button, { variant: 'stage-solid', icon: 'play_arrow' }, 'Play round'), h(R.Button, { variant: 'stage', icon: 'layers' }, 'Layers')))));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!-- @dsCard group="Lists" height=210 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { style: { width: 380, display: 'grid', gap: 6 } }, h(R.EventItem, { time: '1:42', icon: 'kill', who: 'yuurih', side: 't', meta: 'AK-47', past: true }, 'killed n0rb3r7'), h(R.EventItem, { time: '1:31', icon: 'flash', who: 'KSCERATO', side: 't', current: true }, 'Flash · Long'), h(R.EventItem, { time: '1:18', icon: 'c4', who: 'FalleN', side: 't' }, 'Planted B'), h(R.EventItem, { time: '0:52', icon: 'death', who: 'Boombl4', side: 'ct' }, 'died to molotov')));
+</script>
+</body>
+</html>

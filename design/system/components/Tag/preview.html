@@ -1,0 +1,12 @@
+<!-- @dsCard group="Display" height=100 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(R.Tag, { tone: 'accent' }, 'de_dust2'), h(R.Tag, { tone: 'raised' }, 'Demo replay'), h(R.Tag, null, 'Full buy'), h(R.Tag, { tone: 'inverse' }, 'Live'), h(R.Tag, { tone: 'outline', icon: 'schedule' }, '2 d ago'), h(R.Tag, { tone: 'ct' }, 'CT side'), h(R.Tag, { tone: 't' }, 'T side')));
+</script>
+</body>
+</html>

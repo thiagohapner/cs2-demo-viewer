@@ -1,0 +1,12 @@
+<!-- @dsCard group="Display" height=90 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { style: { display: 'flex', gap: 16, flexWrap: 'wrap' } }, ['add','arrow_outward','play_arrow','pause','skip_next','layers','zoom_in','grid_view','query_stats','radar','groups','tune','schedule','upload_file'].map(function (n) { return h(R.Icon, { key: n, name: n, size: 24 }); })));
+</script>
+</body>
+</html>

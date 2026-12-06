@@ -1,0 +1,12 @@
+<!-- @dsCard group="Data" height=260 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview col"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(R.Card, { title: 'Scoreboard', style: { width: '100%' } }, h(R.DataTable, { selected: 1, columns: [{ key: 'p', label: 'Player' }, { key: 'k', label: 'K', numeric: true }, { key: 'd', label: 'D', numeric: true }, { key: 'adr', label: 'ADR', numeric: true }, { key: 'hs', label: 'HS%', numeric: true }, { key: 'r', label: 'Result', render: function (v) { return h('span', { className: v === 'Won' ? 'win' : 'loss' }, v); } }], rows: [{ p: 'yuurih', k: 24, d: 15, adr: 102.3, hs: '58%', r: 'Won' }, { p: 'KSCERATO', k: 21, d: 17, adr: 88.1, hs: '62%', r: 'Won' }, { p: 'n0rb3r7', k: 16, d: 20, adr: 71.4, hs: '41%', r: 'Lost' }] })));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!-- @dsCard group="Lists" height=290 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(R.Card, { title: 'FURIA', eyebrow: 'T side · 13', style: { width: 320, gap: 8 } }, h(R.PlayerRow, { name: 'yuurih', side: 't', kills: 24, deaths: 15, sub: '102 ADR' }), h(R.PlayerRow, { name: 'KSCERATO', side: 't', kills: 21, deaths: 17, sub: '88 ADR', selected: true }), h(R.PlayerRow, { name: 'FalleN', side: 't', kills: 14, deaths: 18, sub: '64 ADR' })));
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!-- @dsCard group="Map" height=150 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview col"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'rl-on-stage', style: { padding: 20, flex: '1 1 100%', padding: 18 } }, h(R.PlaybackBar, { round: 14, time: '1:12', progress: 0.38, rounds: ['ct','t','t','ct','ct','t','ct','ct','t','t','t','ct','t','t','ct','ct','t','ct','t','ct','ct','t','t','ct'] })));
+</script>
+</body>
+</html>

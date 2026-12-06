@@ -1,0 +1,24 @@
+<!-- @dsCard group="Map" height=480 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview col"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render((function () {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><g stroke="#3a3a3a" stroke-width="2" stroke-linejoin="round"><path fill="#6b6b6b" d="M40 60h130v50h70V50h120v120h-50v50h60v130H220v-50h-50v60H60V250h40v-60H40z"/><path fill="#4e4e4e" d="M70 120h70v50H70zM260 80h70v60h-70zM120 290h60v50h-60zM270 270h60v70h-60z"/><path fill="#5c5c5c" d="M170 160h60v60h-60z"/></g></svg>';
+      var src = 'data:image/svg+xml,' + encodeURIComponent(svg);
+      var pos = function (l, t, el) { return h('div', { style: { position: 'absolute', left: l, top: t } }, el); };
+      var dot = function (side, l, t) { return h('span', { style: { position: 'absolute', left: l, top: t, width: 12, height: 12, borderRadius: '50%', background: 'var(--' + side + ')', boxShadow: '0 0 0 2px #fff' } }); };
+      return h(R.MapStage, { src: src, height: 440, mapInset: '40px 210px 90px 210px' },
+        h('div', { style: { position: 'absolute', top: 16, left: 0, right: 0, display: 'flex', justifyContent: 'center' } }, h(R.Segmented, { surface: 'stage', label: 'Layers', items: [{ value: 'paths', label: 'Paths' }, { value: 'util', label: 'Utility' }, { value: 'kills', label: 'Kills' }], defaultValue: 'util' })),
+        pos(16, 16, h(R.Glass, { surface: 'stage', style: { width: 168, borderRadius: 18, padding: 18 } }, h(R.StatTile, { label: 'Kills', value: '18', delta: 3, compact: true, bars: [2, 3, 1, 4, 2, 5, 3, 2], highlight: 5 }))),
+        h('div', { style: { position: 'absolute', right: 16, top: 16 } }, h(R.Glass, { surface: 'stage-light', style: { width: 170, borderRadius: 14, display: 'grid', gap: 6, font: '500 13px/18px var(--font-text)' } }, h('div', { className: 'rl-eyebrow' }, 'Round 14'), h('div', { style: { display: 'flex', justifyContent: 'space-between' } }, 'Buy', h('b', null, 'Full')), h('div', { style: { display: 'flex', justifyContent: 'space-between' } }, 'Alive', h('b', null, '4 v 3')))),
+        pos(380, 150, h(R.GameIcon, { name: 'smoke', chip: true })), pos(520, 260, h(R.GameIcon, { name: 'fire', chip: true })), pos(450, 110, h(R.GameIcon, { name: 'kill', chip: true })),
+        dot('ct', 330, 230), dot('ct', 360, 300), dot('t', 560, 180), dot('t', 600, 210), dot('t', 500, 320),
+        h('div', { style: { position: 'absolute', left: 16, right: 16, bottom: 16 } }, h(R.PlaybackBar, { round: 14, time: '1:12', progress: 0.38, playing: true, rounds: ['ct','t','t','ct','ct','t','ct','ct','t','t','t','ct','t','t','ct','ct','t','ct','t','ct','ct','t','t','ct'] })));
+    })());
+</script>
+</body>
+</html>

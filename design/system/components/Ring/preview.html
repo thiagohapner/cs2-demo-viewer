@@ -1,0 +1,12 @@
+<!-- @dsCard group="Data" height=170 -->
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>preview</title></head>
+<body>
+<div id="root" class="rl-preview"></div>
+<script>
+  var R = window.RadarLab, h = React.createElement;
+  ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null, h(R.Ring, { value: 79, caption: 'Strong round' }), h(R.Ring, { value: 60, caption: 'Headshots', size: 88 }), h('div', { className: 'rl-on-stage', style: { padding: 20, flex: '1 1 100%', padding: 16, flex: '0 0 auto' } }, h(R.Glass, { surface: 'stage', style: { borderRadius: 18 } }, h(R.Ring, { value: 86, caption: 'Trade rate' })))));
+</script>
+</body>
+</html>
