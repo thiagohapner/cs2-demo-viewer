@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RadarLab · layout prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,300..600,0..1,0&display=block" rel="stylesheet">
+<style>
+/* RadarLab design tokens: see brand.html */
+:root{--bg:#E3E3E3;--card:#FFFFFF;--soft:#F0F0F0;--line:#D1D1D1;--steel:#BDBDBD;--tx:#000000;--mut:#666666;--mut2:#9E9E9E;
+ --acc:#0C9762;--acc-d:#08744B;--mint:#7FD1AE;--black:#000000;--ct:#3F86F2;--t:#D98A1E;--win:#0C9762;--loss:#E5484D;
+ --night:#0A0B0B;--r:26px;--r2:18px;--shadow:0 1px 2px rgba(0,0,0,.04),0 10px 28px rgba(0,0,0,.06);
+ --font:"Outfit",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,monospace}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+.ico{width:1em;height:1em;vertical-align:-.15em;fill:currentColor}
+.ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:20px;line-height:1;display:inline-block;vertical-align:middle;white-space:nowrap;font-feature-settings:"liga";font-variation-settings:"FILL" 1,"wght" 500,"opsz" 24;user-select:none}
+.mut{color:var(--mut)}.ct{color:var(--ct)}.t{color:var(--t)}.w{color:var(--win)}.l{color:var(--loss)}
+.caps{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+/* liquid glass: only for controls floating on the map */
+.glass{isolation:isolate;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+ backdrop-filter:blur(9px) saturate(185%) brightness(1.1);-webkit-backdrop-filter:blur(9px) saturate(185%) brightness(1.1);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.42),inset 0 -1px 1px rgba(255,255,255,.10),0 14px 34px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.25)}
+/* specular rim: bright where light hits (top-left, bottom-right), almost clear elsewhere */
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+ background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(255,255,255,.10) 30%,rgba(255,255,255,.04) 60%,rgba(255,255,255,.45));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* soft sheen on the upper half */
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:radial-gradient(120% 90% at 25% -10%,rgba(255,255,255,.16),transparent 55%)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:8px 14px;border:0;background:transparent;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.pill:hover{background:rgba(0,0,0,.06)}.pill.on{background:var(--black);color:#fff}
+.pill.sm{padding:6px 12px;font-size:13px}
+.cta{display:inline-flex;align-items:center;gap:8px;background:var(--black);color:#fff;border:0;border-radius:999px;padding:11px 18px 11px 14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.cta:hover{background:#262626}
+.ibtn{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:0;background:var(--card);box-shadow:var(--shadow);cursor:pointer;color:var(--tx);text-decoration:none}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:500}
+.lnk{background:none;border:0;padding:0;color:var(--mut);cursor:pointer;text-decoration:underline;font-size:12px}.lnk:hover{color:var(--tx)}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:10px 16px;border-radius:999px;z-index:50;transition:opacity .3s;pointer-events:none;opacity:0;background:var(--black);color:#fff}
+/* header */
+.top{display:flex;align-items:center;gap:16px;padding:18px 24px 6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px;letter-spacing:-.02em;color:var(--tx);text-decoration:none;flex:1}
+.seg{display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.seg .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.topr{flex:1;display:flex;justify-content:flex-end;gap:10px;align-items:center}
+select.focus{appearance:none;-webkit-appearance:none;border:0;border-radius:999px;padding:8px 32px 8px 14px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") right 13px center no-repeat;cursor:pointer;max-width:240px;text-overflow:ellipsis}
+#matchsel{max-width:230px}
+/* hero */
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:14px 24px 16px;flex-wrap:wrap}
+.hero h1{font-size:52px;line-height:1;margin:8px 0 0;font-weight:600;letter-spacing:-.035em}
+.score{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 20px;font-size:15px}
+.score b{font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.score .vs{width:1px;height:28px;background:var(--line)}
+/* arena: team A | map | team B */
+.arena{display:grid;grid-template-columns:290px minmax(0,1fr) 290px;gap:14px;padding:0 24px}
+.team{padding:14px;align-self:start}
+.teamhd{display:flex;justify-content:space-between;align-items:center;margin:2px 6px 10px}
+.teamhd b{font-size:16px;font-weight:600}.teamhd .sc{font:600 22px var(--font);letter-spacing:-.02em}
+.prow{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:8px;border-radius:16px;cursor:pointer;transition:background .15s}
+.prow:hover{background:var(--soft)}.prow.on{background:var(--black);color:#fff}.prow.on .mut{color:rgba(255,255,255,.6)}
+.prow .nm{font-weight:500;font-size:14px}.prow .kd{font-variant-numeric:tabular-nums;font-size:13px;text-align:right}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;letter-spacing:.3px;border:3px solid;flex:none}
+.av.furia{background:#000;color:#fff}.av.one{background:#fff;color:#000}
+.av.lg{width:56px;height:56px;font-size:15px;border-width:4px}
+.av.ph{background-size:cover;background-position:center}
+.stage{position:relative;height:calc(100vh - 212px);min-height:580px;overflow:hidden;background:radial-gradient(70% 60% at 50% 45%,#1A1D1C 0%,var(--night) 100%);box-shadow:0 1px 2px rgba(0,0,0,.08),0 18px 40px rgba(0,0,0,.18)}
+#cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}#cv.drag{cursor:grabbing}
+.layers{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:4px;border-radius:999px;z-index:3}
+.glass .pill:hover{background:rgba(255,255,255,.12)}.glass .mut{color:rgba(255,255,255,.6)}.glass .pill.on{background:rgba(255,255,255,.92);color:#000}
+.layers .pill{padding:6px 12px;font-size:13px}.layers .pill.off{color:rgba(255,255,255,.6)}.layers .pill.on{background:rgba(255,255,255,.92);color:#000;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.zoom{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:999px;z-index:3}
+.zoom button{width:38px;height:38px;border-radius:50%;border:0;background:transparent;cursor:pointer;display:grid;place-items:center}.zoom button:hover{background:rgba(255,255,255,.14)}
+.legend{position:absolute;left:14px;top:14px;z-index:3;padding:8px 12px;border-radius:16px;font-size:12px;display:flex;flex-direction:column;gap:4px}
+.legend span{display:flex;align-items:center;gap:6px}.legend .ms{font-size:16px}
+.bottom{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:999px;z-index:3}
+.rnd{display:flex;align-items:center;gap:6px}
+.circ{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;border:0;background:rgba(255,255,255,.12);cursor:pointer;flex:none;color:#fff}
+.circ:hover{background:rgba(255,255,255,.22)}.circ.acc{background:#fff;color:#000}
+.big{display:flex;flex-direction:column;align-items:center;min-width:62px;line-height:1.1}.big b{font-size:24px;font-weight:600}.big span{font:500 10px var(--mono);color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.05em}
+.tline{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.dots{display:flex;gap:3px}.dots i{flex:1;height:6px;border-radius:3px;cursor:pointer;opacity:.45}.dots i.on{opacity:1;outline:2px solid #fff;outline-offset:1px}
+input[type=range]{width:100%;accent-color:var(--acc);margin:0}
+.tl{font:500 12px var(--mono);color:rgba(255,255,255,.6);min-width:36px}
+.bottom select.focus{background-color:rgba(255,255,255,.12);color:#fff;padding:6px 28px 6px 12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+.bottom select.focus option{color:#000}
+.bottom input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:rgba(255,255,255,.22)}
+.bottom input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--acc);cursor:pointer}
+.bottom input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--acc);cursor:pointer}
+#cv{z-index:1}
+/* panels below the map */
+.panels{display:grid;grid-template-columns:1.15fr 1.15fr 1fr 1fr;gap:14px;padding:14px 24px 0;align-items:start}
+.pcard{padding:18px}.pcard h3{margin:0 0 14px;font-size:16px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.who{display:flex;gap:14px;align-items:center}.who .nm{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.tile{background:var(--soft);border-radius:16px;padding:12px 14px}.tile .v{font-size:26px;font-weight:600;letter-spacing:-.02em}.tile .k{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px}.tile .k .ms{font-size:15px}
+.phc{display:flex;gap:12px;align-items:center;margin-top:12px}
+.kv{display:grid;grid-template-columns:84px 1fr;gap:8px 10px;font-size:13.5px}
+.route{display:flex;flex-wrap:wrap;gap:5px}.route span{background:var(--soft);border-radius:999px;padding:3px 10px;font-size:12.5px}
+.feed{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.ev{display:grid;grid-template-columns:40px 22px 1fr;gap:6px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--soft);cursor:pointer;font-size:13px}
+.ev.past{opacity:.45}.ev .tm{font:500 11.5px var(--mono);color:var(--mut)}.ev .ms{font-size:18px}
+/* below */
+.below{padding:14px 24px 60px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}th{font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td .ms{font-size:17px}
+tr[data-i]{cursor:pointer}tr[data-i]:hover td{background:var(--soft)}tr.on td{background:rgba(12,151,98,.10)}
+/* adding matches */
+.addcard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;z-index:30;padding:20px}
+.addcard h3{margin:0 0 6px;font-size:17px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.addcard .f{margin-top:14px}.addcard .fn{display:flex;justify-content:space-between;gap:10px;font-size:13px}.addcard .fn b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addcard .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.addcard .pill{background:var(--soft)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.bar.err i{background:var(--loss)}
+.dropzone{position:fixed;inset:12px;border:2px dashed var(--acc);border-radius:var(--r);background:rgba(227,227,227,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;place-items:center;text-align:center;z-index:40;font-size:20px;font-weight:600;pointer-events:none}
+body.dragging .dropzone{display:grid}
+/* tablet: map full width, the two teams side by side below it */
+@media (max-width:1180px){.arena{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{grid-column:1/-1;order:-1;height:min(78vh,calc(100vw - 48px));min-height:420px}
+ .panels{grid-template-columns:repeat(2,minmax(0,1fr))}.below{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:44px}}
+/* phone */
+@media (max-width:760px){.top{flex-wrap:wrap;padding:12px 12px 4px}.brand{flex:1}.topr{flex:0}.seg{order:3;width:100%;overflow-x:auto;scrollbar-width:none}
+ .hero{padding:10px 12px 12px}.hero h1{font-size:38px}.score{padding:8px 10px 8px 14px;font-size:13px}.score b{font-size:26px}
+ .arena{grid-template-columns:minmax(0,1fr);padding:0 12px;gap:12px}
+ .stage{height:auto;min-height:0;display:flex;flex-direction:column}
+ #cv{position:relative;height:calc(100vw - 24px);flex:none}
+ .layers,.bottom,.zoom,.legend{position:relative;inset:auto;transform:none;margin:8px;box-shadow:none;background:rgba(255,255,255,.07);border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .stage .glass::before,.stage .glass::after{display:none}
+ .layers{order:-1;flex-wrap:wrap;justify-content:center;border-radius:20px}.legend{flex-direction:row;flex-wrap:wrap;gap:10px;order:3}.zoom{flex-direction:row;align-self:flex-end;order:2}
+ .bottom{flex-wrap:wrap;border-radius:22px;order:1}.tline{flex-basis:100%}
+ .panels{grid-template-columns:minmax(0,1fr);padding:12px 12px 0;gap:12px}.below{padding:12px 12px 40px;gap:12px}}
+
+/* ===== RADAR BLEED (docs/radar-bleed.md): the map is the background, UI floats on top. Fixed rule: restyle freely, keep the behaviour. ===== */
+:root{--bg:#0A0B0B;--card:rgba(22,24,24,.66);--soft:rgba(255,255,255,.06);--line:rgba(255,255,255,.09);--tx:#F2F2F2;--mut:rgba(255,255,255,.56);--mut2:rgba(255,255,255,.4);--shadow:none}
+.card{backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.06),0 18px 44px rgba(0,0,0,.38)}
+.pill:hover{background:rgba(255,255,255,.08)}.pill.on{background:#fff;color:#000}
+.cta{background:var(--acc);color:#fff}.cta:hover{background:var(--acc-d)}
+.ibtn{color:var(--tx)}
+select.focus{color:var(--tx);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")}
+select.focus option{color:#000}
+.prow:hover{background:rgba(255,255,255,.07)}.prow.on{background:#fff;color:#000}.prow.on .mut{color:rgba(0,0,0,.55)}
+.toast{background:#fff;color:#000}
+.dropzone{background:rgba(10,11,11,.8)}
+.addcard{background:#161818}
+/* header and title float over the scene */
+.top{position:absolute;top:0;left:0;right:0;z-index:6;padding:18px 24px}
+.hero{position:absolute;top:74px;left:0;right:0;z-index:5;padding:0 24px;align-items:flex-start;pointer-events:none}
+.hero>*{pointer-events:auto}.hero h1{font-size:46px}
+/* the scene: canvas fills the screen, map centred between the team cards */
+.arena{display:block;position:relative;height:100vh;min-height:760px;padding:0;overflow:hidden;
+ background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.3px) 0 0/22px 22px,var(--night)}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.arena::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(rgba(10,11,11,0),var(--night));z-index:2;pointer-events:none}
+.team{position:absolute;top:200px;width:290px;z-index:3;max-height:calc(100% - 224px);overflow:auto;scrollbar-width:none}
+#teamA{left:24px}#teamB{right:24px}
+.layers{top:80px}
+.legend{left:50%;top:auto;bottom:98px;transform:translateX(-50%);flex-direction:row;gap:14px;border-radius:999px;padding:7px 16px}
+.zoom{right:328px}
+.bottom{left:338px;right:338px;bottom:24px}
+.panels{padding-top:6px}
+.hint{position:absolute;left:50%;bottom:146px;transform:translateX(-50%);z-index:4;font-size:12px;color:var(--mut);pointer-events:none;transition:opacity .4s}
+/* tablet: map scene full width, teams side by side under it */
+@media (max-width:1180px){
+ .arena{height:auto;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:calc(100vh + 6px) 24px 0;overflow:visible}
+ #cv{height:100vh;bottom:auto}.arena::after{top:calc(100vh - 90px);bottom:auto}
+ .team{position:static;width:auto;max-height:none}
+ .zoom{right:24px}.bottom{left:24px;right:24px;bottom:auto;top:calc(100vh - 90px)}
+ .legend{bottom:auto;top:calc(100vh - 140px)}.hint{bottom:auto;top:calc(100vh - 178px)}}
+/* phone: everything in one column, map square */
+@media (max-width:760px){
+ .top,.hero{position:relative;top:auto}.hero h1{font-size:38px}
+ .arena{display:flex;flex-direction:column;gap:12px;padding:0 12px;background:none}
+ #cv{position:relative;height:calc(100vw - 24px);flex:none;border-radius:22px;background:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1.3px) 0 0/22px 22px,var(--night)}
+ .arena::after,.hint{display:none}.team{order:5}
+ .arena .glass::before,.arena .glass::after{display:none}
+ .layers,.bottom,.zoom,.legend{position:relative;inset:auto;transform:none;background:var(--card)}}
+</style></head><body>
+<header class="top">
+  <a class="brand" href="brand.html" title="Brand & UI"><svg width="30" height="30" viewBox="-21 -21 42 42" aria-hidden="true"><path fill="#fff" d="M-1 -19.5H1a0.8 0.8 0 0 1 0.8 0.8V-7.8a0.8 0.8 0 0 1 -0.8 0.8H-1a0.8 0.8 0 0 1 -0.8 -0.8V-18.7a0.8 0.8 0 0 1 0.8 -0.8Z M-1 7H1a0.8 0.8 0 0 1 0.8 0.8V18.7a0.8 0.8 0 0 1 -0.8 0.8H-1a0.8 0.8 0 0 1 -0.8 -0.8V7.8a0.8 0.8 0 0 1 0.8 -0.8Z M-18.7 -1.8H-7.8a0.8 0.8 0 0 1 0.8 0.8V1a0.8 0.8 0 0 1 -0.8 0.8H-18.7a0.8 0.8 0 0 1 -0.8 -0.8V-1a0.8 0.8 0 0 1 0.8 -0.8Z M7.8 -1.8H18.7a0.8 0.8 0 0 1 0.8 0.8V1a0.8 0.8 0 0 1 -0.8 0.8H7.8a0.8 0.8 0 0 1 -0.8 -0.8V-1a0.8 0.8 0 0 1 0.8 -0.8Z M15.02 6.07A16.2 16.2 0 0 1 6.07 15.02L5.24 12.98A14 14 0 0 0 12.98 5.24Z M-6.07 15.02A16.2 16.2 0 0 1 -15.02 6.07L-12.98 5.24A14 14 0 0 0 -5.24 12.98Z M-15.02 -6.07A16.2 16.2 0 0 1 -6.07 -15.02L-5.24 -12.98A14 14 0 0 0 -12.98 -5.24Z M6.07 -15.02A16.2 16.2 0 0 1 15.02 -6.07L12.98 -5.24A14 14 0 0 0 5.24 -12.98Z"/><path fill="#0C9762" d="M-1.8 -2.8H1.8a1 1 0 0 1 1 1V1.8a1 1 0 0 1 -1 1H-1.8a1 1 0 0 1 -1 -1V-1.8a1 1 0 0 1 1 -1Z"/></svg>RadarLab</a>
+  <nav class="seg" id="topnav"></nav>
+  <div class="topr"><button class="cta" id="addmatch" onclick="chooseDemos()" title="Pick .dem files (or drop them anywhere on the page)"><span class="ms">add</span>Add match</button></div>
+</header>
+<section class="hero" id="hero">
+  <div><div style="display:flex;gap:6px"><span class="tag" style="background:var(--acc);color:#000" id="maptag"></span><span class="tag" style="background:var(--card)">Demo replay</span><span class="tag" style="background:#fff;color:#000">Layout prototype</span></div>
+  <h1 id="mapname"></h1></div>
+  <div class="score card" id="score"></div>
+</section>
+<main class="arena" id="arena">
+    <canvas id="cv"></canvas>
+  <aside class="team card" id="teamA"></aside>
+    <div class="layers glass" id="layers"></div>
+    <div class="legend glass" id="legend"></div>
+    <div class="zoom glass"><button id="zin" title="Zoom in"><span class="ms">add</span></button><button id="zout" title="Zoom out"><span class="ms">remove</span></button><button id="zreset" title="Reset view"><span class="ms">fit_screen</span></button></div>
+    <div class="bottom glass" id="bottom"></div>
+    <div class="hint" id="hint">Drag to move · pinch or Ctrl + scroll to zoom</div>
+  <aside class="team card" id="teamB"></aside>
+</main>
+<section class="panels" id="right"></section>
+<section class="below">
+  <div class="card pcard"><h3><span>Every round · <span class="fpn"></span></span><span class="mut" style="font-size:12px;font-weight:400">click a row to open it</span></h3><div class="tablewrap"><table id="rtable"></table></div></div>
+  <div class="card pcard"><h3><span>Utility repeats · <span class="fpn"></span></span></h3><div class="mut" style="font-size:12px;margin:-8px 0 8px">Same type, from the same area into the same area, 2+ times</div><div class="tablewrap"><table id="lineups"></table></div></div>
+</section>
+<div class="dropzone"><div>Drop .dem files to add a match<div class="mut" style="font-size:13px;font-weight:400;margin-top:6px">They are read on this computer, nothing is uploaded</div></div></div>
+<script src="matches/index.js"></script>
+<script src="icons.js"></script>
+<script>
+/* ---------- matches: built-in ones (viewer/matches/*.js) + ones added in this browser (IndexedDB) ---------- */
+const BUILTIN=(window.MATCH_LIST||[]).map(m=>({...m,src:'file'}));
+const ALIASES={'The One':'1win'}; // same as pipeline/aliases.json
+const SIXH=6*3600e3,EH=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let LIST=BUILTIN,MATCH=null;
+const DB={open(){return this.p??=new Promise((ok,no)=>{const r=indexedDB.open('cs2dv',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('meta',{keyPath:'id'});r.result.createObjectStore('data',{keyPath:'id'})};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
+ async tx(stores,mode,fn){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction(stores,mode),out=fn(t);
+  t.oncomplete=()=>ok(out instanceof IDBRequest?out.result:out);t.onerror=t.onabort=()=>no(t.error)})},
+ list(){return this.tx(['meta'],'readonly',t=>t.objectStore('meta').getAll())},
+ get(id){return this.tx(['data'],'readonly',t=>t.objectStore('data').get(id))},
+ put(meta,data){return this.tx(['meta','data'],'readwrite',t=>{t.objectStore('meta').put(meta);t.objectStore('data').put(data)})},
+ del(id){return this.tx(['meta','data'],'readwrite',t=>{t.objectStore('meta').delete(id);t.objectStore('data').delete(id)})}};
+const pick=id=>{try{localStorage.setItem('cs2dv.match',id)}catch(e){}};
+function emptyMsg(t){document.getElementById('arena').innerHTML=`<div class="card pcard" style="grid-column:1/-1;max-width:480px;width:100%;margin:12vh auto;font-size:15px"><h3>No match to show</h3><div class="mut">${t}</div>
+ <div style="margin-top:16px"><button class="cta" onclick="chooseDemos()"><span class="ms">add</span>Add match</button></div></div>`;for(const q of ['.below','#right','#hero','#topnav'])document.querySelector(q)?.remove()}
+(async function boot(){
+ let added=[];try{added=(await DB.list()).map(m=>({...m,src:'db'}))}catch(e){}
+ LIST=[...BUILTIN,...added].sort((a,b)=>a.added<b.added?-1:a.added>b.added?1:(a.src==='db')-(b.src==='db'));
+ try{MATCH=localStorage.getItem('cs2dv.match')}catch(e){}
+ if(!LIST.some(m=>m.id===MATCH))MATCH=LIST.length?LIST.at(-1).id:null;
+ if(!MATCH)return emptyMsg('Drop .dem files anywhere on this page, or click <b>Add match</b>.');
+ const m=LIST.find(m=>m.id===MATCH);
+ if(m.src==='db'){const d=await DB.get(m.id).catch(()=>null);if(!d)return emptyMsg('This match could not be read from the browser.');window.D=d.maps;main();return}
+ const s=document.createElement('script');s.src='matches/'+m.file;
+ s.onload=()=>{window.D=window.MATCHES[MATCH].maps;main()};s.onerror=()=>emptyMsg('The data file for this match is missing.');document.head.appendChild(s)})();
+
+/* ---------- adding matches: demos are read in a background worker, nothing is uploaded ---------- */
+let ADDING=null;
+function chooseDemos(){const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.dem';i.onchange=()=>addDemos([...i.files]);i.click()}
+async function removeMatch(id){const m=LIST.find(x=>x.id===id);if(!m||m.src!=='db')return;
+ if(!confirm(`Remove "${m.title}" (${m.maps.join(', ')}) from this browser? You would need the demo files to add it again.`))return;
+ await DB.del(id);pick('');location.reload()}
+function addCard(html){let c=document.getElementById('addcard');if(!c){c=document.createElement('div');c.id='addcard';c.className='card addcard';document.body.appendChild(c)}c.innerHTML=html;return c}
+async function addDemos(files){
+ if(ADDING)return;
+ if(location.protocol==='file:'){alert('Adding matches works on the website version of the viewer, not when index.html is opened as a file.');return}
+ const dem=files.filter(f=>/\.dem$/i.test(f.name)),other=files.filter(f=>!/\.dem$/i.test(f.name));
+ if(!dem.length){alert(other.some(f=>/\.(zip|rar|7z|gz|bz2)$/i.test(f.name))?'Please unzip the download first and add the .dem files inside.':'Only .dem files can be added.');return}
+ let stored=[];try{stored=await DB.list()}catch(e){alert('This browser does not allow saving matches (private window?).');return}
+ const seen=new Set(stored.flatMap(m=>(m.files||[]).map(f=>f.name+'|'+f.size)));
+ const items=dem.map(f=>({file:f,state:seen.has(f.name+'|'+f.size)?'dup':'wait',p:0,stage:''}));
+ ADDING={items,cancel:false,worker:null};
+ const paint=()=>{const busy=items.some(x=>x.state==='wait'||x.state==='run');
+  addCard(`<h3>${busy?'Adding match':'Done'}<span class="mut" style="font-weight:400;font-size:12px">${busy?'About half a minute per map':''}</span></h3>
+  <div class="mut" style="font-size:12px">Demos are read on this computer. Nothing is uploaded.</div>
+  ${items.map(x=>`<div class="f"><div class="fn"><b>${EH(x.file.name)}</b><span class="${x.state==='err'?'l':'mut'}">${EH(
+   x.state==='wait'?'Waiting':x.state==='run'?x.stage:x.state==='ok'?'Ready':x.state==='dup'?'Already added':x.state==='cancel'?'Cancelled':x.err)}</span></div>
+   <div class="bar ${x.state==='err'?'err':''}"><i style="width:${x.state==='ok'||x.state==='err'||x.state==='dup'?100:Math.round(x.p*100)}%"></i></div></div>`).join('')}
+  ${other.length?`<div class="mut" style="font-size:12px;margin-top:10px">Skipped (not .dem): ${EH(other.map(f=>f.name).join(', '))}</div>`:''}
+  <div class="acts">${busy?'<button class="pill" id="addcancel">Cancel</button>':'<button class="pill" id="addclose">Close</button>'}</div>`);
+  const c=document.getElementById('addcancel');if(c)c.onclick=()=>{ADDING.cancel=true;ADDING.worker?.terminate();for(const x of items)if(x.state==='wait'||x.state==='run')x.state='cancel';paint()};
+  const cl=document.getElementById('addclose');if(cl)cl.onclick=()=>{document.getElementById('addcard').remove();ADDING=null}};
+ paint();
+ let cal;try{cal=await (await fetch('radars/maps.json')).json()}catch(e){for(const x of items)if(x.state==='wait'){x.state='err';x.err='Map table missing'}paint();return}
+ for(const x of items){if(ADDING.cancel)break;if(x.state!=='wait')continue;x.state='run';x.stage='Starting';paint();
+  try{x.map=await readDemo(x.file,cal,(p,s)=>{x.p=p;x.stage=s;paint()});
+   const ok=await new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=x.map.radar});
+   if(!ok)throw new Error(`No radar image for ${x.map.map} yet`);x.state='ok'}
+  catch(e){if(ADDING.cancel)break;x.state='err';x.err=friendly(e)}
+  paint()}
+ const done=items.filter(x=>x.state==='ok');
+ if(!done.length||ADDING.cancel)return;
+ let ids;try{ids=await saveMaps(done,stored)}catch(e){for(const x of done){x.state='err';x.err='Could not save (browser storage full?)'}paint();return}
+ pick(ids.at(-1));
+ if(items.every(x=>x.state==='ok'||x.state==='dup'))location.reload();
+ else{const cl=document.getElementById('addclose');cl.textContent='Open match';cl.onclick=()=>location.reload()}}
+function friendly(e){const m=String(e&&e.message||e);
+ if(/No radar/.test(m))return m.replace(/\.$/,'')+'.';
+ if(/memory|allocation/i.test(m))return 'Not enough memory to read this demo.';
+ return 'Could not read this demo. It may be broken or not a CS2 demo.'}
+function readDemo(file,cal,onp){return new Promise((ok,no)=>{const w=new Worker('demo-worker.js');ADDING.worker=w;
+ const end=()=>{w.terminate();ADDING.worker=null}; // a fresh worker per demo, so its memory is freed
+ w.onmessage=e=>{const d=e.data;if(d.map){end();ok(d.map)}else if(d.error){end();no(new Error(d.error))}else onp(d.progress,d.stage)};
+ w.onerror=e=>{end();no(new Error(e.message||'worker failed'))};w.postMessage({file,cal})})}
+// Maps of one match: same name before -m<N>- (furia-vs-1win-m1-cache.dem), otherwise the same two teams
+// with demo files from within six hours of each other. New maps can join a match added earlier.
+async function saveMaps(done,stored){
+ const PART=/^(.+)-m(\d+)-[^-]+$/i;
+ const info=x=>{const n=x.file.name.replace(/\.dem$/i,''),m=PART.exec(n);return{name:x.file.name,size:x.file.size,lastModified:x.file.lastModified,
+  group:m?m[1].toLowerCase():null,n:m?+m[2]:null,pair:[...x.map.teams].sort().join('|')}};
+ const groups=stored.map(s=>({meta:s,pair:s.teams.slice().sort().join('|'),files:s.files.slice(),fresh:[]}));
+ const near=(g,f)=>g.pair===f.pair&&(f.group?g.files.some(h=>h.group===f.group):g.files.some(h=>!h.group&&Math.abs(h.lastModified-f.lastModified)<SIXH));
+ for(const x of done){const f=info(x);let g=groups.find(g=>near(g,f));if(!g){g={meta:null,pair:f.pair,files:[],fresh:[]};groups.push(g)}g.files.push(f);g.fresh.push([f,x.map])}
+ const ids=[];
+ for(const g of groups.filter(g=>g.fresh.length)){
+  const id=g.meta?g.meta.id:'added-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const old=g.meta?(await DB.get(id)).maps:{},all=[...Object.values(old).map(m=>[g.meta.files.find(f=>f.key===m.key)||{},m]),...g.fresh];
+  all.sort(([a],[b])=>(a.n??99)-(b.n??99)||(a.lastModified??0)-(b.lastModified??0)||String(a.name).localeCompare(String(b.name)));
+  const maps={},files=[];
+  all.forEach(([f,m],i)=>{const base=m.map.replace(/^de_/,'');let key=base in maps?base+(i+1):base;
+   maps[key]={...m,key,order:i+1,alias:Object.fromEntries(m.teams.filter(t=>t in ALIASES).map(t=>[t,ALIASES[t]]))};if(f.name)files.push({...f,key})});
+  const first=Object.values(maps)[0],day=new Date(Math.min(...files.map(f=>f.lastModified)));
+  const meta={id,title:first.teams.map(t=>first.alias[t]||t).join(' vs '),teams:first.teams,
+   added:`${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,'0')}-${String(day.getDate()).padStart(2,'0')}`,
+   maps:Object.values(maps).map(m=>m.label),files};
+  await DB.put(meta,{id,maps});ids.push(id)}
+ try{navigator.storage?.persist?.()}catch(e){}
+ return ids}
+// drop demos anywhere on the page
+let dragN=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();dragN++;document.body.classList.add('dragging')});
+addEventListener('dragleave',e=>{if(!hasFiles(e))return;if(--dragN<=0){dragN=0;document.body.classList.remove('dragging')}});
+addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dragN=0;document.body.classList.remove('dragging');addDemos([...e.dataTransfer.files])});
+
+function main(){
+const D=window.D,MN=Object.fromEntries(Object.entries(D).map(([k,v])=>[k,v.label])),MAPNO=Object.fromEntries(Object.entries(D).map(([k,v])=>[k,v.order]));
+const TA=()=>D[M].teams[0],TB=()=>D[M].teams[1],TN=t=>esc(t)+(D[M].alias[t]?` <span class="mut" style="font-weight:400">(${esc(D[M].alias[t])})</span>`:'');
+const NAD={Smoke:'#A3A3A3',Flash:'#E0B800',HE:'#F0663A',Molotov:'#F28B2C',Incendiary:'#F28B2C',Decoy:'#8FA8BF'};
+// RadarLab game icons (icons.js) for utility, bomb, kills and deaths: same icon in feeds, legend, tables and on the map
+const NIC={Smoke:'smoke',Flash:'flash',HE:'he',Molotov:'molotov',Incendiary:'incendiary',Decoy:'decoy'};
+const KILLC='#0C9762',DEATHC='#E5484D',ic=(n,c)=>RL_ICONS[n]?rlIcon(n,c):`<span class="ms"${c?` style="color:${c}"`:''}>${n}</span>`,nic=t=>ic(NIC[t]||'circle',NAD[t]);
+const GC={yellow:'#f7e23a',green:'#3fd36b',orange:'#ff9a2e',purple:'#b25cff',blue:'#45a6ff'};
+let P='yuurih',M=Object.keys(D).sort((a,b)=>D[a].order-D[b].order).at(-1),R=0,T=0,MODE='round',playing=false,ALLSIDE='CT',SHOWN=new Set(['yuurih']);
+let Z=1,PX=0,PY=0,CW=0,CH=0;
+const show={path:true,nades:true,kills:true,others:false};
+const cv=document.getElementById('cv'),cx=cv.getContext('2d'),imgs={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const sc=s=>s==='CT'?'ct':'t',sl=s=>s==='CT'?'CT':'T';
+const ini=n=>n.slice(0,2).toUpperCase();
+for(const k in D){const im=new Image();im.onload=()=>draw();im.src=D[k].radar;imgs[k]=im}
+function players(){const t={};for(const p of D[M].rounds[0].players)(t[p.team]=t[p.team]||[]).push(p.name);for(const k in t)t[k].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));return t}
+const teamOf=n=>D[M].rounds[0].players.find(p=>p.name===n)?.team;
+const isF=n=>teamOf(n)===TA();
+const pcol=n=>GC[D[M].colors[n]]||'#fff';
+/* ---------- player photos (kept in this browser only) ---------- */
+const PK='cs2dv.photos',TEAMFILL=n=>isF(n)?'#000000':'#FFFFFF',HAIR='rgba(0,0,0,.18)',HAIRD='rgba(255,255,255,.28)';
+let PH={};try{const o=JSON.parse(localStorage.getItem(PK)||'{}');for(const k in o)if(typeof o[k]==='string'&&o[k].startsWith('data:image/'))PH[k]=o[k]}catch(e){}
+// Photos dropped in viewer/players/<name in lowercase>.png|.jpg|.webp are picked up automatically.
+// They are half-body shots, so only a square around the face is shown: FACE = width of that square
+// as a share of the image width, centred horizontally, starting at the top.
+const FACE=.42,FOLDER={},PIMG={};
+function probeFolder(n){const ext=['png','jpg','webp'];let i=0;const im=new Image();
+ im.onload=()=>{FOLDER[n]=im;render()};im.onerror=()=>{if(++i<ext.length)im.src=`players/${encodeURIComponent(n.toLowerCase())}.${ext[i]}`};
+ im.src=`players/${encodeURIComponent(n.toLowerCase())}.${ext[0]}`}
+// a folder photo always wins; a photo set in this browser is only for players without one
+function photo(n){if(FOLDER[n])return{im:FOLDER[n],src:FOLDER[n].src,s:FACE};
+ if(PH[n]){let im=PIMG[n];if(!im||im.src!==PH[n]){im=new Image();im.onload=()=>render();im.src=PH[n];PIMG[n]=im}
+  return im.complete&&im.naturalWidth?{im,src:PH[n],s:1}:null}
+ return null}
+function savePhotos(){try{localStorage.setItem(PK,JSON.stringify(PH));return true}catch(e){return false}}
+function note(t){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';document.body.appendChild(e)}e.textContent=t;e.style.opacity=1;clearTimeout(note.h);note.h=setTimeout(()=>e.style.opacity=0,3500)}
+function setPhoto(n,file){const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const s=Math.min(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  g.fillStyle=TEAMFILL(n);g.fillRect(0,0,128,128);g.drawImage(im,(im.naturalWidth-s)/2,(im.naturalHeight-s)/2,s,s,0,0,128,128);URL.revokeObjectURL(url);
+  PH[n]=c.toDataURL('image/jpeg',.85);const ok=savePhotos();render();if(!ok)note('Photo shown for now, but this browser could not save it.')};
+ im.onerror=()=>{URL.revokeObjectURL(url);note('That file could not be opened as an image.')};im.src=url}
+function avHTML(n,cls=''){const p=photo(n);return `<span class="av ${cls} ${isF(n)?'furia':'one'}${p?' ph':''}" style="border-color:${pcol(n)}${p?`;background-image:url('${p.src}');background-size:${100/p.s}% auto;background-position:50% 0;box-shadow:0 0 0 2.5px ${TEAMFILL(n)},0 0 0 3.5px ${HAIR}`:''}">${p?'':ini(n)}</span>`}
+const VC={};function V(PP=P){const key=M+'|'+PP;if(VC[key])return VC[key];const d=D[M];
+ const rounds=d.rounds.map(r=>{const me=r.players.find(p=>p.name===PP);if(!me)return null;
+  return{n:r.n,dur:r.dur,side:me.side,team:me.team,won:r.winner===me.team,score:r.score,equip:me.equip,inv:me.inv||[],path:me.path,places:me.places,bomb:r.bomb,
+   nades:r.nades.filter(n=>n.by===PP),kills:r.kills.filter(k=>k.killer===PP),death:r.kills.find(k=>k.victim===PP)||null,
+   others:r.players.filter(p=>p.name!==PP).map(p=>({name:p.name,side:p.side,path:p.path})),allkills:r.kills}}).filter(Boolean);
+ const c={};rounds.forEach(r=>r.nades.forEach(n=>{const k=[r.side,n.type,n.from,n.to].join('|');c[k]=(c[k]||0)+1}));
+ const lineups=Object.entries(c).filter(([k,v])=>v>=2).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const[s,t,f,to]=k.split('|');return{side:s,type:t,from:f,to:to,count:v}});
+ const K=rounds.reduce((a,r)=>a+r.kills.length,0),Dd=rounds.filter(r=>r.death).length,U=rounds.reduce((a,r)=>a+r.nades.length,0),HS=rounds.reduce((a,r)=>a+r.kills.filter(k=>k.hs).length,0);
+ return VC[key]={rounds,lineups,K,D:Dd,U,HS}}
+const rnd=()=>V().rounds[R];
+const shownList=()=>{const s=[...SHOWN];return s.sort((a,b)=>(a===P)-(b===P))};
+/* ---------- geometry ---------- */
+function frame(){const w=innerWidth;if(w>1180)return{x0:338,x1:CW-338,y0:132,y1:CH-142};if(w>760)return{x0:70,x1:CW-70,y0:132,y1:CH-190};return{x0:6,x1:CW-6,y0:6,y1:CH-6}}
+// RADAR BLEED (docs/radar-bleed.md): a heavily blurred copy of the radar, drawn big behind the real one so the map bleeds out to the screen edges
+const BLUR={};function blurOf(k){if(BLUR[k])return BLUR[k];const im=imgs[k],c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+ if('filter' in g){g.filter='blur(9px) saturate(1.4)';g.drawImage(im,24,24,208,208)}
+ else{const t=document.createElement('canvas');t.width=t.height=20;t.getContext('2d').drawImage(im,2,2,16,16);g.imageSmoothingQuality='high';g.drawImage(t,0,0,256,256)}
+ return BLUR[k]=c}
+function backdrop(im){const s=1024*G.S,mx=G.ox+s/2,my=G.oy+s/2,big=s*2.8;
+ cx.save();cx.globalAlpha=.85;cx.imageSmoothingQuality='high';cx.drawImage(blurOf(M),mx-big/2,my-big/2,big,big);cx.restore();
+ const f=frame(),fx=(f.x0+f.x1)/2,fy=(f.y0+f.y1)/2,g=cx.createRadialGradient(fx,fy,Math.min(CW,CH)*.3,fx,fy,Math.max(CW,CH)*.8);
+ g.addColorStop(0,'rgba(10,11,11,0)');g.addColorStop(1,'rgba(10,11,11,.94)');cx.fillStyle=g;cx.fillRect(0,0,CW,CH)}
+function geo(){const k=D[M].crop,f=frame(),avail=Math.max(200,Math.min(f.x1-f.x0,f.y1-f.y0));const S=avail/k[2]*Z;
+ const cxm=(f.x0+f.x1)/2+PX,cym=(f.y0+f.y1)/2+PY;return{S,ox:cxm-(k[0]+k[2]/2)*S,oy:cym-(k[1]+k[2]/2)*S}}
+let G;function tf(x,y){const c=D[M].cal;return[G.ox+(x-c.pos_x)/c.scale*G.S,G.oy+(c.pos_y-y)/c.scale*G.S]}
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;CW=r.width;CH=r.height;cv.width=CW*d;cv.height=CH*d;cx.setTransform(d,0,0,d,0,0);draw()}
+/* ---------- drawing primitives ---------- */
+function avatar(n,x,y,r,alpha=1){const p=photo(n);cx.globalAlpha=alpha;cx.beginPath();cx.arc(x,y,r+(p?6:4),0,7);cx.fillStyle='rgba(0,0,0,.45)';cx.fill();
+ if(p){const w=p.im.naturalWidth,s=w*p.s;cx.save();cx.beginPath();cx.arc(x,y,r,0,7);cx.clip();cx.fillStyle=TEAMFILL(n);cx.fill();cx.drawImage(p.im,(w-s)/2,0,s,s,x-r,y-r,2*r,2*r);cx.restore();
+  cx.beginPath();cx.arc(x,y,r,0,7);cx.lineWidth=3.5;cx.strokeStyle=pcol(n);cx.stroke();
+  cx.beginPath();cx.arc(x,y,r+3,0,7);cx.lineWidth=2.5;cx.strokeStyle=TEAMFILL(n);cx.stroke();
+  cx.beginPath();cx.arc(x,y,r+4.75,0,7);cx.lineWidth=1;cx.strokeStyle=HAIRD;cx.stroke();cx.globalAlpha=1;return}
+ cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=TEAMFILL(n);cx.fill();cx.lineWidth=3.5;cx.strokeStyle=pcol(n);cx.stroke();
+ cx.fillStyle=isF(n)?'#fff':'#000';cx.font=`600 ${Math.round(r*.78)}px Outfit,system-ui`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(ini(n),x,y+.5);cx.textAlign='left';cx.textBaseline='alphabetic';cx.globalAlpha=1}
+let LBL=[];
+function pillLabel(t,x,y,opt={}){if(opt.dot&&!opt.bg){opt.bg='rgba(17,19,19,.94)';opt.fg='#fff'}// event labels: dark chips like the icons; player names stay white
+ cx.font=`${opt.bold?600:500} 12px Outfit,system-ui`;const w=cx.measureText(t).width+16,h=21;
+ let n=0;while(n<8&&LBL.some(([a,b,ww])=>x<a+ww&&x+w>a&&Math.abs(b-y)<h+2)){y+=h+3;n++}LBL.push([x,y,w]);
+ cx.save();cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=6;cx.shadowOffsetY=1;cx.beginPath();cx.roundRect(x,y-h/2,w,h,h/2);cx.fillStyle=opt.bg||'rgba(255,255,255,.97)';cx.fill();cx.restore();if(opt.ring){cx.strokeStyle=opt.ring;cx.lineWidth=2;cx.stroke()}
+ if(opt.dot){cx.beginPath();cx.arc(x+10,y,3.5,0,7);cx.fillStyle=opt.dot;cx.fill()}
+ cx.fillStyle=opt.fg||'#000';cx.fillText(t,x+(opt.dot?18:8),y+4)}
+// a dark chip with a coloured rim and a RadarLab game icon, drawn on the radar
+function badge(icon,color,x,y,r){cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=8;cx.shadowOffsetY=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle='#111313';cx.fill();cx.restore();
+ cx.globalAlpha=.75;cx.lineWidth=1.5;cx.strokeStyle=color;cx.stroke();cx.globalAlpha=1;
+ const k=r*1.4/24;cx.save();cx.translate(x-12*k,y-12*k);cx.scale(k,k);cx.fillStyle=color;
+ if(RL_MAP[icon])cx.fill(P2D[icon]||(P2D[icon]=new Path2D(RL_MAP[icon])),'evenodd');else{cx.beginPath();cx.arc(12,12,6,0,7);cx.fill()}cx.restore()}
+const P2D={};
+function nade(type,x,y,r){if(type==='Smoke'){cx.beginPath();cx.arc(x,y,r*3,0,7);cx.fillStyle='rgba(225,228,230,.22)';cx.fill();cx.strokeStyle='rgba(255,255,255,.4)';cx.lineWidth=1;cx.stroke()}
+ badge(NIC[type]||'circle',NAD[type]||'#888',x,y,r*1.55)}
+// kill (green crosshair) or death (red skull) marker
+function X(x,y,c,s=6){const kill=c==='kill';badge(kill?'kill':'death',kill?KILLC:DEATHC,x,y,s+5)}
+function pathLine(path,tk,color,alpha,w){if(!path.length)return;cx.strokeStyle='rgba(0,0,0,.45)';cx.globalAlpha=alpha;cx.lineWidth=w+3;cx.lineJoin='round';cx.lineCap='round';
+ const pts=[];for(const q of path){if(q[0]>tk)break;pts.push(tf(q[1],q[2]))}if(pts.length<2){cx.globalAlpha=1;return}
+ const line=()=>{cx.beginPath();cx.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)cx.lineTo(...pts[i])};line();cx.stroke();cx.strokeStyle=color;cx.lineWidth=w;line();cx.stroke();cx.globalAlpha=1;cx.lineCap='butt'}
+function traj(n,c,alpha){cx.setLineDash([2,6]);cx.lineCap='round';cx.strokeStyle=c;cx.globalAlpha=alpha;cx.lineWidth=2.2;cx.beginPath();n.traj.forEach((q,i)=>{const[a,b]=tf(q[0],q[1]);i?cx.lineTo(a,b):cx.moveTo(a,b)});cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;cx.lineCap='butt'}
+const posAt=(path,tk)=>{let p=path[0];for(const q of path){if(q[0]>tk)break;p=q}return p};
+/* ---------- main draw ---------- */
+function draw(){if(!CW)return;G=geo();LBL=[];cx.clearRect(0,0,CW,CH);
+ const im=imgs[M];if(im&&im.complete&&im.naturalWidth){backdrop(im);cx.save();cx.shadowColor='rgba(0,0,0,.6)';cx.shadowBlur=40;cx.shadowOffsetY=10;cx.drawImage(im,G.ox,G.oy,1024*G.S,1024*G.S);cx.restore()}
+ if(MODE==='all')return drawAll();
+ const r=rnd();if(!r)return;const tk=T*64,sh=shownList();
+ if(show.others){const dead=new Set(r.allkills.filter(k=>k.t<=T).map(k=>k.victim));for(const o of r.others){if(sh.includes(o.name)||dead.has(o.name)||!o.path.length)continue;const q=posAt(o.path,tk);const[a,b]=tf(q[1],q[2]);cx.beginPath();cx.arc(a,b,4.5,0,7);cx.fillStyle=o.side==='CT'?'#6db6ff':'#ffb547';cx.globalAlpha=.8;cx.fill();cx.globalAlpha=1}}
+ if(r.bomb&&r.bomb.t<=T&&r.bomb.x!=null){const[a,b]=tf(r.bomb.x,r.bomb.y);badge('c4',DEATHC,a,b,13);pillLabel('Bomb '+fmt(r.bomb.t),a+18,b,{dot:DEATHC})}
+ // paths + utility under avatars
+ const rs=sh.map(n=>[n,V(n).rounds.find(x=>x.n===r.n)]).filter(x=>x[1]);
+ for(const[n,pr]of rs){const c=pcol(n),f=n===P;if(show.path)pathLine(pr.path,tk,c,f?1:.85,f?3.4:2.6);
+  if(show.nades)for(const g of pr.nades){if(g.t>T)continue;traj(g,c,.9);const[a,b]=tf(g.x1,g.y1);nade(g.type,a,b,7);if(f)pillLabel(`${g.type} ${fmt(g.t)}`,a+12,b,{dot:NAD[g.type]})}}
+ for(const[n,pr]of rs){if(show.kills)for(const k of pr.kills)if(k.t<=T&&k.vx!=null){const[a,b]=tf(k.vx,k.vy);X(a,b,'kill')}}
+ for(const[n,pr]of rs){const f=n===P;
+  if(pr.death&&pr.death.t<=T){if(pr.death.vx!=null){const[a,b]=tf(pr.death.vx,pr.death.vy);avatar(n,a,b,f?12:10,.45);X(a,b,'death',8)}continue}
+  if(pr.path.length){const q=posAt(pr.path,tk);const[a,b]=tf(q[1],q[2]);avatar(n,a,b,f?14:11);pillLabel(n,a+(f?20:16),b-(f?14:11),{bold:f})}}
+ $('tl').textContent=fmt(T);document.querySelectorAll('.ev[data-t]').forEach(d=>d.classList.toggle('past',+d.dataset.t>T))}
+function drawAll(){for(const n of shownList()){const c=pcol(n),f=n===P,rs=V(n).rounds.filter(r=>r.side===ALLSIDE);
+ if(show.path)for(const r of rs)pathLine(r.path,1e9,c,f?.55:.4,f?2.2:1.8);
+ if(show.nades)for(const r of rs)for(const g of r.nades){traj(g,c,.3);const[a,b]=tf(g.x1,g.y1);nade(g.type,a,b,6)}
+ if(show.kills)for(const r of rs){for(const k of r.kills)if(k.vx!=null){const[a,b]=tf(k.vx,k.vy);X(a,b,'kill',5)}if(r.death&&r.death.vx!=null){const[a,b]=tf(r.death.vx,r.death.vy);X(a,b,'death',5)}}}}
+/* ---------- UI ---------- */
+function topnav(){const cur=LIST.find(m=>m.id===MATCH);
+ $('topnav').innerHTML=(LIST.length>1||cur?.src==='db'?`<select class="focus" id="matchsel" title="Match">${LIST.map(m=>`<option value="${esc(m.id)}" ${m.id===MATCH?'selected':''}>${esc(m.title)} · ${esc(m.added)}</option>`).join('')}${cur?.src==='db'?'<option disabled>──────────</option><option value="__remove">Remove this match…</option>':''}</select>`:'')+
+ (LIST.length>1||cur?.src==='db'?'<span class="sep"></span>':'')+Object.keys(D).sort((a,b)=>MAPNO[a]-MAPNO[b]).map(k=>`<button class="pill ${k===M?'on':''}" data-k="${k}">${MN[k]}</button>`).join('')+'<span class="sep"></span>'+
+ [['round','Replay'],['all','All rounds']].map(([k,l])=>`<button class="pill ${k===MODE?'on':''}" data-m="${k}">${l}</button>`).join('');
+ $('topnav').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{M=b.dataset.k;R=0;T=0;Z=1;PX=PY=0;render()});
+ $('topnav').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;render()});
+ if($('matchsel'))$('matchsel').onchange=e=>{const v=e.target.value;if(v==='__remove'){e.target.value=MATCH;removeMatch(MATCH);return}pick(v);location.reload()}}
+function hero(){const last=D[M].rounds.at(-1).score;$('maptag').textContent=`Map ${MAPNO[M]}`;$('mapname').textContent=MN[M];
+ $('score').innerHTML=`<span>${esc(TA())}</span><b>${last[TA()]??0}</b><span class="vs"></span><b>${last[TB()]??0}</b><span style="padding-right:8px">${TN(TB())}</span>`;
+ document.title=`${D[M].teams.map(t=>D[M].alias[t]||t).join(' vs ')} · RadarLab`}
+function roster(){const tm=players(),last=D[M].rounds.at(-1).score;
+ for(const[id,team]of[['teamA',TA()],['teamB',TB()]]){
+  $(id).innerHTML=`<div class="teamhd"><div><b>${TN(team)}</b><div class="caps" style="margin-top:3px">${team===TA()?'Dark':'Light'} avatars · K–D · util</div></div><span class="sc">${last[team]??0}</span></div>`+
+  (tm[team]||[]).map(n=>{const v=V(n),on=SHOWN.has(n);return `<div class="prow ${on?'on':''}" data-p="${esc(n)}" title="${on?'Click to remove from map':'Click to add to map'}">${avHTML(n)}<div><div class="nm">${esc(n)}</div><div class="mut" style="font-size:11.5px">${n===P?'Shown in panels':on?'On map':'Click to add'}</div></div><div class="kd"><b>${v.K}</b> – ${v.D}<div class="mut" style="font-size:11.5px">${v.U} util</div></div></div>`}).join('');
+  $(id).querySelectorAll('.prow').forEach(b=>b.onclick=()=>{const n=b.dataset.p;if(SHOWN.has(n)){if(SHOWN.size===1)return;SHOWN.delete(n);if(n===P)P=[...SHOWN].pop()}else{SHOWN.add(n);P=n}render()})}}
+function layers(){$('layers').innerHTML='';[['path','Paths'],['nades','Utility'],['kills','Kills & deaths'],['others','Other players']].forEach(([k,l])=>{if(k==='others'&&MODE==='all')return;const b=document.createElement('button');b.className='pill '+(show[k]?'on':'off');b.textContent=l;b.onclick=()=>{show[k]=!show[k];layers();draw()};$('layers').appendChild(b)})}
+function legend(){const m=(n,c)=>rlIcon(n,c,RL_MAP);$('legend').innerHTML=['Smoke','Flash','HE','Molotov','Decoy'].map(t=>`<span>${m(NIC[t],NAD[t])}${t}</span>`).join('')+`<span>${m('c4',DEATHC)}Bomb</span><span>${m('kill',KILLC)}Kill</span><span>${m('death',DEATHC)}Death</span>`}
+function bottom(){const rs=V().rounds;
+ if(MODE==='all'){$('bottom').innerHTML=`<span class="mut" style="padding-left:10px">Every ${esc(P)} round on</span><button class="pill ${ALLSIDE==='CT'?'on':''}" data-s="CT">CT side</button><button class="pill ${ALLSIDE==='TERRORIST'?'on':''}" data-s="TERRORIST">T side</button><span class="mut" style="font-size:11.5px">Each selected player is drawn on their own ${sl(ALLSIDE)} rounds</span>`;
+  $('bottom').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ALLSIDE=b.dataset.s;render()});return}
+ const r=rnd();
+ $('bottom').innerHTML=`<button class="circ acc" id="play" title="Play / pause (space)">${ic(playing?'pause':'play_arrow')}</button>
+ <div class="rnd"><button class="circ" id="prev" title="Previous round">${ic('chevron_left')}</button><div class="big"><span>${sl(r.side)} · ${r.won?'won':'lost'}</span><b>${r.n}</b><span>Round</span></div><button class="circ" id="next" title="Next round">${ic('chevron_right')}</button></div>
+ <div class="tline"><div class="dots">${rs.map((x,i)=>`<i class="${i===R?'on':''}" data-i="${i}" title="Round ${x.n}: ${x.won?'won':'lost'}" style="background:${x.won?'var(--win)':'var(--loss)'}"></i>`).join('')}</div>
+ <div style="display:flex;gap:10px;align-items:center"><input type="range" id="t" min="0" max="${r.dur+5}" step="0.5" value="${T}"><span class="tl" id="tl">${fmt(T)}</span>
+ <select class="focus" id="spd">${[2,4,8].map(v=>`<option value="${v}" ${v===SPD?'selected':''}>${v}×</option>`).join('')}</select></div></div>`;
+ $('prev').onclick=()=>{if(R>0){R--;T=0;render()}};$('next').onclick=()=>{if(R<rs.length-1){R++;T=0;render()}};
+ $('bottom').querySelectorAll('.dots i').forEach(d=>d.onclick=()=>{R=+d.dataset.i;T=0;render()});
+ $('t').oninput=e=>{T=+e.target.value;draw()};$('spd').onchange=e=>SPD=+e.target.value;
+ $('play').onclick=()=>{playing=!playing;$('play').innerHTML=ic(playing?'pause':'play_arrow');if(playing){if(T>=r.dur+5)T=0;last=performance.now();requestAnimationFrame(loop)}}}
+let SPD=4,last=0;function loop(n){if(!playing)return;const mx=rnd().dur+5;T+=(n-last)/1000*SPD;last=n;if(T>=mx){T=mx;playing=false;$('play').innerHTML=ic('play_arrow')}$('t').value=T;draw();requestAnimationFrame(loop)}
+function right(){const v=V(),el=$('right');
+ const head=`<div class="card pcard"><div class="who">${avHTML(P,'lg')}<div style="flex:1;min-width:0"><div class="nm">${esc(P)}</div><div class="mut">${esc(teamOf(P))} · ${MN[M]}</div></div>
+  ${SHOWN.size>1?`<select class="focus" id="focussel" title="Which selected player the panels show">${shownList().map(n=>`<option ${n===P?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}</div>
+  <div class="phc"><button class="pill sm" style="background:var(--soft)" id="phset" title="Pick an image from this computer. It stays in this browser only.">${ic('add_a_photo')}${PH[P]?'Change photo':'Set photo'}</button>${PH[P]?'<button class="lnk" id="phdel">Remove photo</button>':''}<input type="file" id="phfile" accept="image/*" hidden></div>
+  <div class="tiles"><div class="tile"><div class="k">${ic('kill',KILLC)}Kills</div><div class="v">${v.K}</div></div><div class="tile"><div class="k">${ic('death',DEATHC)}Deaths</div><div class="v">${v.D}</div></div>
+  <div class="tile"><div class="k">${ic('target')}Headshot kills</div><div class="v">${v.K?Math.round(v.HS/v.K*100):0}<span style="font-size:15px">%</span></div></div><div class="tile"><div class="k">${ic('smoke')}Utility thrown</div><div class="v">${v.U}</div></div></div></div>`;
+ if(MODE==='all'){const rs=v.rounds.filter(r=>r.side===ALLSIDE),nc={};rs.forEach(r=>r.nades.forEach(n=>nc[n.type]=(nc[n.type]||0)+1));
+  el.innerHTML=head+`<div class="card pcard"><h3>All ${sl(ALLSIDE)} rounds <span class="mut" style="font-weight:400;font-size:13px">${rs.filter(r=>r.won).length} of ${rs.length} won</span></h3>
+  <div class="route">${Object.entries(nc).map(([k,c])=>`<span>${nic(k)} ${c} ${k}</span>`).join('')||'<span class="mut">No utility</span>'}</div>
+  <div class="tiles"><div class="tile"><div class="k">${ic('kill',KILLC)}Kills</div><div class="v">${rs.reduce((a,r)=>a+r.kills.length,0)}</div></div><div class="tile"><div class="k">${ic('death',DEATHC)}Deaths</div><div class="v">${rs.filter(r=>r.death).length}</div></div></div></div>
+  <div class="card pcard" style="grid-column:span 2"><h3>Utility <span class="mut" style="font-weight:400;font-size:13px">${rs.reduce((a,r)=>a+r.nades.length,0)}</span></h3><div class="feed">${rs.flatMap(r=>r.nades.map(n=>`<div class="ev"><span class="tm">R${r.n}</span>${nic(n.type)}<span>${n.type} <span class="mut">${esc(n.from)} →</span> ${esc(n.to)}</span></div>`)).join('')||'<span class="mut">None</span>'}</div></div>`;
+ }else{const r=rnd(),wp=r.inv.filter(w=>!/Grenade|Flashbang|Molotov|Decoy|C4|Knife|Bayonet|Karambit|Daggers/i.test(w)),nd=r.inv.filter(w=>/Grenade|Flashbang|Molotov|Decoy/i.test(w));
+  const ev=[...r.kills.map(k=>({t:k.t,i:ic('kill',KILLC),h:`<span class="w">Killed</span> ${esc(k.victim)} <span class="mut">${esc(k.weapon)}${k.hs?' · HS':''} · ${esc(k.vplace)}</span>`})),...(r.death?[{t:r.death.t,i:ic('death',DEATHC),h:`<span class="l">Died to</span> ${esc(r.death.killer||'world')} <span class="mut">${esc(r.death.weapon)} · ${esc(r.death.vplace)}</span>`}]:[])].sort((a,b)=>a.t-b.t);
+  el.innerHTML=head+`<div class="card pcard"><h3><span>Round ${r.n} <span class="${sc(r.side)}">${sl(r.side)}</span></span><span class="tag" style="background:${r.won?'rgba(12,151,98,.14)':'rgba(229,72,77,.12)'}"><span class="${r.won?'w':'l'}">${r.won?'Won':'Lost'}</span></span></h3>
+  <div class="kv"><span class="mut">Loadout</span><span>${esc(wp.join(', '))}</span><span class="mut">Value</span><span>$${(r.equip||0).toLocaleString()}</span>
+  <span class="mut">Nades</span><span>${esc(nd.join(', '))||'none'}</span><span class="mut">Bomb</span><span>${r.bomb?`${ic('c4',DEATHC)} ${esc(r.bomb.place)} at ${fmt(r.bomb.t)}${r.bomb.defused_by?', defused by '+esc(r.bomb.defused_by):''}`:'Not planted'}</span></div>
+  <div class="caps" style="margin:14px 0 8px">Route</div><div class="route">${r.places.map(p=>`<span>${esc(p)}</span>`).join('')||'<span class="mut">—</span>'}</div></div>
+  <div class="card pcard"><h3>Utility <span class="mut" style="font-weight:400;font-size:13px">${r.nades.length}</span></h3><div class="feed">${r.nades.map(n=>`<div class="ev" data-t="${n.t}"><span class="tm">${fmt(n.t)}</span>${nic(n.type)}<span>${n.type} <span class="mut">${esc(n.from)} →</span> ${esc(n.to)}</span></div>`).join('')||'<span class="mut">No utility thrown</span>'}</div></div>
+  <div class="card pcard"><h3>Kills and death</h3><div class="feed">${ev.map(e=>`<div class="ev" data-t="${e.t}"><span class="tm">${fmt(e.t)}</span>${e.i}<span>${e.h}</span></div>`).join('')||'<span class="mut">No kills, survived</span>'}</div></div>`}
+ const fs=$('focussel');if(fs)fs.onchange=e=>{P=e.target.value;render()};
+ $('phset').onclick=()=>$('phfile').click();$('phfile').onchange=e=>{const f=e.target.files[0];if(f)setPhoto(P,f)};
+ if($('phdel'))$('phdel').onclick=()=>{delete PH[P];delete PIMG[P];savePhotos();render()};
+ if(FOLDER[P])el.querySelector('.phc').remove();
+ el.querySelectorAll('.ev[data-t]').forEach(d=>d.onclick=()=>{T=+d.dataset.t+0.5;$('t').value=T;draw()})}
+function below(){const v=V();document.querySelectorAll('.fpn').forEach(e=>e.textContent=P+' on '+MN[M]);
+ $('rtable').innerHTML=`<tr><th>Rd</th><th>Side</th><th>Result</th><th class="n">Equip</th><th>Route</th><th>Utility</th><th class="n">K</th><th>Death</th></tr>`+v.rounds.map((r,i)=>`<tr data-i="${i}" class="${MODE==='round'&&i===R?'on':''}"><td>${r.n}</td><td class="${sc(r.side)}">${sl(r.side)}</td><td class="${r.won?'w':'l'}">${r.won?'Won':'Lost'}</td><td class="n">$${(r.equip||0).toLocaleString()}</td><td class="mut">${esc(r.places.slice(0,5).join(' → '))}</td><td>${r.nades.map(n=>`<span title="${esc(n.type+': '+n.from+' → '+n.to)}">${nic(n.type)}</span>`).join('')||'<span class="mut">none</span>'}</td><td class="n">${r.kills.length||''}</td><td class="mut">${r.death?fmt(r.death.t)+' · '+esc(r.death.vplace):''}</td></tr>`).join('');
+ document.querySelectorAll('#rtable tr[data-i]').forEach(tr=>tr.onclick=()=>{MODE='round';R=+tr.dataset.i;T=0;render();scrollTo({top:0,behavior:'smooth'})});
+ $('lineups').innerHTML=`<tr><th>Side</th><th>Type</th><th>From → To</th><th class="n">×</th></tr>`+(v.lineups.map(l=>`<tr><td class="${sc(l.side)}">${sl(l.side)}</td><td>${nic(l.type)} ${l.type}</td><td>${esc(l.from)} → ${esc(l.to)}</td><td class="n">${l.count}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">No repeated throws</td></tr>')}
+function render(){if(!SHOWN.has(P))SHOWN.add(P);const n=V().rounds.length;if(R>=n)R=n-1;topnav();hero();roster();layers();legend();bottom();right();below();draw()}
+/* ---------- zoom & pan ---------- */
+function zoomAt(f,mx=CW/2,my=CH/2){const nz=Math.min(6,Math.max(.6,Z*f)),k=nz/Z;const fr=frame(),cxm=(fr.x0+fr.x1)/2+PX,cym=(fr.y0+fr.y1)/2+PY;
+ PX+=(mx-cxm)*(1-k);PY+=(my-cym)*(1-k);Z=nz;draw()}
+cv.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();$('hint').style.opacity=0;const r=cv.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+let drag=null;cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];cv.classList.add('drag');cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;PX+=e.clientX-drag[0];PY+=e.clientY-drag[1];drag=[e.clientX,e.clientY];draw()});
+cv.addEventListener('pointerup',()=>{drag=null;cv.classList.remove('drag')});
+$('zin').onclick=()=>zoomAt(1.3);$('zout').onclick=()=>zoomAt(1/1.3);$('zreset').onclick=()=>{Z=1;PX=PY=0;draw()};
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key===' '){e.preventDefault();$('play')?.click()}if(e.key==='ArrowRight'&&MODE==='round')$('next')?.click();if(e.key==='ArrowLeft'&&MODE==='round')$('prev')?.click()});
+addEventListener('resize',resize);
+{const all=D[M].rounds[0].players.map(p=>p.name);if(!all.includes(P)){P=players()[TA()][0];SHOWN=new Set([P])}}
+render();resize();document.fonts?.ready.then(()=>draw());
+new Set(Object.values(D).flatMap(d=>d.rounds[0].players.map(p=>p.name))).forEach(probeFolder);
+}
+</script></body></html>
