@@ -32,6 +32,16 @@ button,select{font:inherit;color:inherit}
 .phc{display:flex;gap:12px;align-items:center;margin-top:12px}.pill.sm{padding:5px 12px;font-size:12px}
 .lnk{background:none;border:0;padding:0;color:var(--mut);cursor:pointer;text-decoration:underline;font-size:12px}.lnk:hover{color:var(--tx)}
 .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);padding:10px 16px;border-radius:999px;z-index:20;transition:opacity .3s;pointer-events:none;opacity:0}
+/* adding matches */
+.circ.sm{width:32px;height:32px;font-size:17px}
+#matchsel{max-width:230px;text-overflow:ellipsis}
+.addcard{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;z-index:30;background:rgba(14,20,16,.88)}
+.addcard .f{margin-top:12px}.addcard .fn{display:flex;justify-content:space-between;gap:10px;font-size:12.5px}.addcard .fn b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addcard .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.bar{height:6px;border-radius:3px;background:var(--glass2);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}
+.bar.err i{background:var(--loss)}
+.dropzone{position:fixed;inset:12px;border:2px dashed var(--acc);border-radius:var(--r);background:rgba(7,11,8,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;place-items:center;text-align:center;z-index:40;font-size:18px;font-weight:600;pointer-events:none}
+body.dragging .dropzone{display:grid}
 /* right column */
 .right{position:absolute;top:18px;right:18px;bottom:18px;width:350px;display:flex;flex-direction:column;gap:12px;z-index:4;overflow:auto;scrollbar-width:none}
 .right::-webkit-scrollbar{display:none}
@@ -95,15 +105,116 @@ tr[data-i]{cursor:pointer}tr[data-i]:hover td{background:rgba(255,255,255,.04)}t
   <div class="glass card"><h3><span>Every round · <span class="fpn"></span></span><span class="mut" style="font-size:12px;font-weight:400">click a row to open it</span></h3><table id="rtable"></table></div>
   <div class="glass card"><h3>Utility <span class="fpn"></span> repeats</h3><div class="mut" style="font-size:11.5px;margin:-6px 0 8px">Same type, from the same area into the same area, 2+ times</div><table id="lineups"></table></div>
 </section>
+<div class="dropzone"><div>Drop .dem files to add a match<div class="mut" style="font-size:13px;font-weight:400;margin-top:6px">They are read on this computer, nothing is uploaded</div></div></div>
 <script src="matches/index.js"></script>
 <script>
-/* ---------- pick a match and load its data file (plain <script>, so double-click / file:// works) ---------- */
-const LIST=window.MATCH_LIST||[];let MATCH=null;try{MATCH=localStorage.getItem('cs2dv.match')}catch(e){}
-if(!LIST.some(m=>m.id===MATCH))MATCH=LIST.length?LIST.at(-1).id:null;
-function emptyMsg(t){document.body.innerHTML=`<div class="glass card" style="max-width:460px;margin:20vh auto;font-size:14px"><h3>No match to show</h3><div class="mut">${t}</div></div>`}
-if(!MATCH)emptyMsg('Put .dem files in the <b>demos</b> folder and double-click <b>Update matches.cmd</b>.');
-else{const s=document.createElement('script');s.src='matches/'+LIST.find(m=>m.id===MATCH).file;
- s.onload=()=>{window.D=window.MATCHES[MATCH].maps;main()};s.onerror=()=>emptyMsg('The data file for this match is missing. Run <b>Update matches.cmd</b> again.');document.head.appendChild(s)}
+/* ---------- matches: built-in ones (viewer/matches/*.js) + ones added in this browser (IndexedDB) ---------- */
+const BUILTIN=(window.MATCH_LIST||[]).map(m=>({...m,src:'file'}));
+const ALIASES={'The One':'1win'}; // same as pipeline/aliases.json
+const SIXH=6*3600e3,EH=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let LIST=BUILTIN,MATCH=null;
+const DB={open(){return this.p??=new Promise((ok,no)=>{const r=indexedDB.open('cs2dv',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('meta',{keyPath:'id'});r.result.createObjectStore('data',{keyPath:'id'})};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
+ async tx(stores,mode,fn){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction(stores,mode),out=fn(t);
+  t.oncomplete=()=>ok(out instanceof IDBRequest?out.result:out);t.onerror=t.onabort=()=>no(t.error)})},
+ list(){return this.tx(['meta'],'readonly',t=>t.objectStore('meta').getAll())},
+ get(id){return this.tx(['data'],'readonly',t=>t.objectStore('data').get(id))},
+ put(meta,data){return this.tx(['meta','data'],'readwrite',t=>{t.objectStore('meta').put(meta);t.objectStore('data').put(data)})},
+ del(id){return this.tx(['meta','data'],'readwrite',t=>{t.objectStore('meta').delete(id);t.objectStore('data').delete(id)})}};
+const pick=id=>{try{localStorage.setItem('cs2dv.match',id)}catch(e){}};
+function emptyMsg(t){document.getElementById('stage').innerHTML=`<div class="glass card" style="max-width:460px;margin:20vh auto;font-size:14px"><h3>No match to show</h3><div class="mut">${t}</div>
+ <div style="margin-top:14px"><button class="pill on" onclick="chooseDemos()">Add match</button></div></div>`;document.querySelector('.below').remove()}
+(async function boot(){
+ let added=[];try{added=(await DB.list()).map(m=>({...m,src:'db'}))}catch(e){}
+ LIST=[...BUILTIN,...added].sort((a,b)=>a.added<b.added?-1:a.added>b.added?1:(a.src==='db')-(b.src==='db'));
+ try{MATCH=localStorage.getItem('cs2dv.match')}catch(e){}
+ if(!LIST.some(m=>m.id===MATCH))MATCH=LIST.length?LIST.at(-1).id:null;
+ if(!MATCH)return emptyMsg('Drop .dem files anywhere on this page, or click <b>Add match</b>.');
+ const m=LIST.find(m=>m.id===MATCH);
+ if(m.src==='db'){const d=await DB.get(m.id).catch(()=>null);if(!d)return emptyMsg('This match could not be read from the browser.');window.D=d.maps;main();return}
+ const s=document.createElement('script');s.src='matches/'+m.file;
+ s.onload=()=>{window.D=window.MATCHES[MATCH].maps;main()};s.onerror=()=>emptyMsg('The data file for this match is missing.');document.head.appendChild(s)})();
+
+/* ---------- adding matches: demos are read in a background worker, nothing is uploaded ---------- */
+let ADDING=null;
+function chooseDemos(){const i=document.createElement('input');i.type='file';i.multiple=true;i.accept='.dem';i.onchange=()=>addDemos([...i.files]);i.click()}
+async function removeMatch(id){const m=LIST.find(x=>x.id===id);if(!m||m.src!=='db')return;
+ if(!confirm(`Remove "${m.title}" (${m.maps.join(', ')}) from this browser? You would need the demo files to add it again.`))return;
+ await DB.del(id);pick('');location.reload()}
+function addCard(html){let c=document.getElementById('addcard');if(!c){c=document.createElement('div');c.id='addcard';c.className='glass card addcard';document.body.appendChild(c)}c.innerHTML=html;return c}
+async function addDemos(files){
+ if(ADDING)return;
+ if(location.protocol==='file:'){alert('Adding matches works on the website version of the viewer, not when index.html is opened as a file.');return}
+ const dem=files.filter(f=>/\.dem$/i.test(f.name)),other=files.filter(f=>!/\.dem$/i.test(f.name));
+ if(!dem.length){alert(other.some(f=>/\.(zip|rar|7z|gz|bz2)$/i.test(f.name))?'Please unzip the download first and add the .dem files inside.':'Only .dem files can be added.');return}
+ let stored=[];try{stored=await DB.list()}catch(e){alert('This browser does not allow saving matches (private window?).');return}
+ const seen=new Set(stored.flatMap(m=>(m.files||[]).map(f=>f.name+'|'+f.size)));
+ const items=dem.map(f=>({file:f,state:seen.has(f.name+'|'+f.size)?'dup':'wait',p:0,stage:''}));
+ ADDING={items,cancel:false,worker:null};
+ const paint=()=>{const busy=items.some(x=>x.state==='wait'||x.state==='run');
+  addCard(`<h3>${busy?'Adding match':'Done'}<span class="mut" style="font-weight:400;font-size:12px">${busy?'About half a minute per map':''}</span></h3>
+  <div class="mut" style="font-size:12px">Demos are read on this computer. Nothing is uploaded.</div>
+  ${items.map(x=>`<div class="f"><div class="fn"><b>${EH(x.file.name)}</b><span class="${x.state==='err'?'l':'mut'}">${EH(
+   x.state==='wait'?'Waiting':x.state==='run'?x.stage:x.state==='ok'?'Ready':x.state==='dup'?'Already added':x.state==='cancel'?'Cancelled':x.err)}</span></div>
+   <div class="bar ${x.state==='err'?'err':''}"><i style="width:${x.state==='ok'||x.state==='err'||x.state==='dup'?100:Math.round(x.p*100)}%"></i></div></div>`).join('')}
+  ${other.length?`<div class="mut" style="font-size:12px;margin-top:10px">Skipped (not .dem): ${EH(other.map(f=>f.name).join(', '))}</div>`:''}
+  <div class="acts">${busy?'<button class="pill" id="addcancel">Cancel</button>':'<button class="pill" id="addclose">Close</button>'}</div>`);
+  const c=document.getElementById('addcancel');if(c)c.onclick=()=>{ADDING.cancel=true;ADDING.worker?.terminate();for(const x of items)if(x.state==='wait'||x.state==='run')x.state='cancel';paint()};
+  const cl=document.getElementById('addclose');if(cl)cl.onclick=()=>{document.getElementById('addcard').remove();ADDING=null}};
+ paint();
+ let cal;try{cal=await (await fetch('radars/maps.json')).json()}catch(e){for(const x of items)if(x.state==='wait'){x.state='err';x.err='Map table missing'}paint();return}
+ for(const x of items){if(ADDING.cancel)break;if(x.state!=='wait')continue;x.state='run';x.stage='Starting';paint();
+  try{x.map=await readDemo(x.file,cal,(p,s)=>{x.p=p;x.stage=s;paint()});
+   const ok=await new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=x.map.radar});
+   if(!ok)throw new Error(`No radar image for ${x.map.map} yet`);x.state='ok'}
+  catch(e){if(ADDING.cancel)break;x.state='err';x.err=friendly(e)}
+  paint()}
+ const done=items.filter(x=>x.state==='ok');
+ if(!done.length||ADDING.cancel)return;
+ let ids;try{ids=await saveMaps(done,stored)}catch(e){for(const x of done){x.state='err';x.err='Could not save (browser storage full?)'}paint();return}
+ pick(ids.at(-1));
+ if(items.every(x=>x.state==='ok'||x.state==='dup'))location.reload();
+ else{const cl=document.getElementById('addclose');cl.textContent='Open match';cl.onclick=()=>location.reload()}}
+function friendly(e){const m=String(e&&e.message||e);
+ if(/No radar/.test(m))return m.replace(/\.$/,'')+'.';
+ if(/memory|allocation/i.test(m))return 'Not enough memory to read this demo.';
+ return 'Could not read this demo. It may be broken or not a CS2 demo.'}
+function readDemo(file,cal,onp){return new Promise((ok,no)=>{const w=new Worker('demo-worker.js');ADDING.worker=w;
+ const end=()=>{w.terminate();ADDING.worker=null}; // a fresh worker per demo, so its memory is freed
+ w.onmessage=e=>{const d=e.data;if(d.map){end();ok(d.map)}else if(d.error){end();no(new Error(d.error))}else onp(d.progress,d.stage)};
+ w.onerror=e=>{end();no(new Error(e.message||'worker failed'))};w.postMessage({file,cal})})}
+// Maps of one match: same name before -m<N>- (furia-vs-1win-m1-cache.dem), otherwise the same two teams
+// with demo files from within six hours of each other. New maps can join a match added earlier.
+async function saveMaps(done,stored){
+ const PART=/^(.+)-m(\d+)-[^-]+$/i;
+ const info=x=>{const n=x.file.name.replace(/\.dem$/i,''),m=PART.exec(n);return{name:x.file.name,size:x.file.size,lastModified:x.file.lastModified,
+  group:m?m[1].toLowerCase():null,n:m?+m[2]:null,pair:[...x.map.teams].sort().join('|')}};
+ const groups=stored.map(s=>({meta:s,pair:s.teams.slice().sort().join('|'),files:s.files.slice(),fresh:[]}));
+ const near=(g,f)=>g.pair===f.pair&&(f.group?g.files.some(h=>h.group===f.group):g.files.some(h=>!h.group&&Math.abs(h.lastModified-f.lastModified)<SIXH));
+ for(const x of done){const f=info(x);let g=groups.find(g=>near(g,f));if(!g){g={meta:null,pair:f.pair,files:[],fresh:[]};groups.push(g)}g.files.push(f);g.fresh.push([f,x.map])}
+ const ids=[];
+ for(const g of groups.filter(g=>g.fresh.length)){
+  const id=g.meta?g.meta.id:'added-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const old=g.meta?(await DB.get(id)).maps:{},all=[...Object.values(old).map(m=>[g.meta.files.find(f=>f.key===m.key)||{},m]),...g.fresh];
+  all.sort(([a],[b])=>(a.n??99)-(b.n??99)||(a.lastModified??0)-(b.lastModified??0)||String(a.name).localeCompare(String(b.name)));
+  const maps={},files=[];
+  all.forEach(([f,m],i)=>{const base=m.map.replace(/^de_/,'');let key=base in maps?base+(i+1):base;
+   maps[key]={...m,key,order:i+1,alias:Object.fromEntries(m.teams.filter(t=>t in ALIASES).map(t=>[t,ALIASES[t]]))};if(f.name)files.push({...f,key})});
+  const first=Object.values(maps)[0],day=new Date(Math.min(...files.map(f=>f.lastModified)));
+  const meta={id,title:first.teams.map(t=>first.alias[t]||t).join(' vs '),teams:first.teams,
+   added:`${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,'0')}-${String(day.getDate()).padStart(2,'0')}`,
+   maps:Object.values(maps).map(m=>m.label),files};
+  await DB.put(meta,{id,maps});ids.push(id)}
+ try{navigator.storage?.persist?.()}catch(e){}
+ return ids}
+// drop demos anywhere on the page
+let dragN=0;const hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
+addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();dragN++;document.body.classList.add('dragging')});
+addEventListener('dragleave',e=>{if(!hasFiles(e))return;if(--dragN<=0){dragN=0;document.body.classList.remove('dragging')}});
+addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();dragN=0;document.body.classList.remove('dragging');addDemos([...e.dataTransfer.files])});
+
 function main(){
 const D=window.D,MN=Object.fromEntries(Object.entries(D).map(([k,v])=>[k,v.label])),MAPNO=Object.fromEntries(Object.entries(D).map(([k,v])=>[k,v.order]));
 const TA=()=>D[M].teams[0],TB=()=>D[M].teams[1],TN=t=>esc(t)+(D[M].alias[t]?` <span class="mut" style="font-weight:400">(${esc(D[M].alias[t])})</span>`:'');
@@ -211,11 +322,14 @@ function drawAll(){for(const n of shownList()){const c=pcol(n),f=n===P,rs=V(n).r
  if(show.nades)for(const r of rs)for(const g of r.nades){traj(g,c,.3);const[a,b]=tf(g.x1,g.y1);nade(g.type,a,b,6)}
  if(show.kills)for(const r of rs){for(const k of r.kills)if(k.vx!=null){const[a,b]=tf(k.vx,k.vy);X(a,b,'#7ee08a',5)}if(r.death&&r.death.vx!=null){const[a,b]=tf(r.death.vx,r.death.vy);X(a,b,'#ff5d5d',5)}}}}
 /* ---------- UI ---------- */
-function topnav(){$('topnav').innerHTML=(LIST.length>1?`<select class="focus" id="matchsel" title="Match">${LIST.map(m=>`<option value="${esc(m.id)}" ${m.id===MATCH?'selected':''}>${esc(m.title)} · ${esc(m.added)}</option>`).join('')}</select><span class="sep"></span>`:'')+Object.keys(D).sort((a,b)=>MAPNO[a]-MAPNO[b]).map(k=>`<button class="pill ${k===M?'on':''}" data-k="${k}">${MN[k]}</button>`).join('')+'<span class="sep"></span>'+
+function topnav(){const cur=LIST.find(m=>m.id===MATCH);
+ $('topnav').innerHTML=(LIST.length>1||cur?.src==='db'?`<select class="focus" id="matchsel" title="Match">${LIST.map(m=>`<option value="${esc(m.id)}" ${m.id===MATCH?'selected':''}>${esc(m.title)} · ${esc(m.added)}</option>`).join('')}${cur?.src==='db'?'<option disabled>──────────</option><option value="__remove">Remove this match…</option>':''}</select>`:'')+
+ `<button class="circ sm" id="addmatch" title="Add match: pick .dem files (or drop them anywhere on the page)">+</button><span class="sep"></span>`+Object.keys(D).sort((a,b)=>MAPNO[a]-MAPNO[b]).map(k=>`<button class="pill ${k===M?'on':''}" data-k="${k}">${MN[k]}</button>`).join('')+'<span class="sep"></span>'+
  [['round','Round replay'],['all','All rounds overlay']].map(([k,l])=>`<button class="pill ${k===MODE?'on':''}" data-m="${k}">${l}</button>`).join('');
  $('topnav').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{M=b.dataset.k;R=0;T=0;Z=1;PX=PY=0;render()});
  $('topnav').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;render()});
- if($('matchsel'))$('matchsel').onchange=e=>{try{localStorage.setItem('cs2dv.match',e.target.value)}catch(x){}location.reload()}}
+ $('addmatch').onclick=chooseDemos;
+ if($('matchsel'))$('matchsel').onchange=e=>{const v=e.target.value;if(v==='__remove'){e.target.value=MATCH;removeMatch(MATCH);return}pick(v);location.reload()}}
 function hero(){const last=D[M].rounds.at(-1).score;$('maptag').textContent=`Map ${MAPNO[M]}`;$('mapname').textContent=MN[M];
  $('score').innerHTML=`<span>${esc(TA())}</span><b>${last[TA()]??0}</b><span class="mut">–</span><b>${last[TB()]??0}</b><span>${TN(TB())}</span>`;
  document.title=`${D[M].teams.map(t=>D[M].alias[t]||t).join(' vs ')} · demo viewer`}
