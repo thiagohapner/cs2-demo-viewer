@@ -3,7 +3,8 @@
 Usage:
     python pipeline/fetch_radars.py [--tag 2000951]
 
-Writes viewer/radars/<map>.png and pipeline/map_data.json.
+Writes viewer/radars/<map>.png, pipeline/map_data.json and its copy for the browser,
+viewer/radars/maps.json.
 Source: https://github.com/pnxenopoulos/awpy-data (releases).
 """
 import argparse
@@ -30,9 +31,11 @@ def main():
     tag = a.tag or json.loads(get(f"https://api.github.com/repos/{REPO}/releases/latest"))["tag_name"]
     base = f"https://github.com/{REPO}/releases/download/{tag}"
     print("release", tag)
-    (ROOT / "pipeline" / "map_data.json").write_bytes(get(f"{base}/map_data.json"))
+    table = get(f"{base}/map_data.json")
+    (ROOT / "pipeline" / "map_data.json").write_bytes(table)
     radars = ROOT / "viewer" / "radars"
     radars.mkdir(parents=True, exist_ok=True)
+    (radars / "maps.json").write_bytes(table)
     with zipfile.ZipFile(io.BytesIO(get(f"{base}/images.zip"))) as z:
         for n in z.namelist():
             if n.startswith("radars/") and n.endswith(".png") and "_lower" not in n:

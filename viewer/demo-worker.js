@@ -198,7 +198,10 @@ function build(bytes, cal) {
   const teams = [...new Set(out.rounds[0].players.map(p => p.team))]
     .sort((p, q) => pyCmp(String(p).toLowerCase(), String(q).toLowerCase()));
   const key = mapname.replace(/^de_/, '');
-  return {map: mapname, key, label: key === 'dust2' ? 'Dust2' : key[0].toUpperCase() + key.slice(1).toLowerCase(),
+  // label: "Dust2", "Ancient Night", "Office" (no de_/cs_/ar_ prefix)
+  const label = key === 'dust2' ? 'Dust2' : mapname.replace(/^(de|cs|ar)_/, '').split('_')
+    .map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+  return {map: mapname, key, label,
     radar: `radars/${mapname}.png`, cal: c, crop, colors, teams,
     rounds: out.rounds.map(r => ({n: r.n, dur: r.dur, winner: r.winner, score: r.score, bomb: r.bomb,
       nades: r.nades, kills: r.kills, players: r.players}))};
