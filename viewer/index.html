@@ -417,7 +417,7 @@ function draw(){if(!CW)return;G=geo();LBL=[];cx.clearRect(0,0,CW,CH);
  stage();const im=imgs[M];if(im&&im.complete&&im.naturalWidth){backdrop();radar()}
  if(MODE==='all')return drawAll();
  const r=rnd();if(!r)return;const tk=T*64,sh=shownList();
- if(show.others){const dead=new Set(r.allkills.filter(k=>k.t<=T).map(k=>k.victim));for(const o of r.others){if(sh.includes(o.name)||dead.has(o.name)||!o.path.length)continue;const q=posAt(o.path,tk);const[a,b]=tf(q[1],q[2]);cx.beginPath();cx.arc(a,b,4.5,0,7);cx.fillStyle=o.side==='CT'?TOK('ct'):TOK('t');cx.globalAlpha=.8;cx.fill();cx.globalAlpha=1}}
+ if(show.others){const dead=new Set(r.allkills.filter(k=>k.t<=T).map(k=>k.victim));for(const o of r.others){if(sh.includes(o.name)||dead.has(o.name)||!o.path.length)continue;const q=posAt(o.path,tk);const[a,b]=tf(q[1],q[2]);avatar(o.name,a,b,9,.9)}} // other players: just their avatar (photo or initials), no path or utility
  if(r.bomb&&r.bomb.t<=T&&r.bomb.x!=null){const[a,b]=tf(r.bomb.x,r.bomb.y);badge('c4',DEATHC,a,b,13);pillLabel('Bomb '+fmt(r.bomb.t),a+18,b,{dot:DEATHC})}
  // paths + utility under avatars
  const rs=sh.map(n=>[n,V(n).rounds.find(x=>x.n===r.n)]).filter(x=>x[1]);
