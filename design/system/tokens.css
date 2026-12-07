@@ -63,6 +63,7 @@
   --util-he: #f0663a;
   --util-fire: #f28b2c;
   --util-decoy: #8fa8bf;
+  --util-drop: #b65cf0;
   --util-bomb: var(--danger);
   --util-kill: var(--accent);
   --util-death: var(--danger);
@@ -137,6 +138,7 @@
   --util-he: #f0663a;
   --util-fire: #f28b2c;
   --util-decoy: #8fa8bf;
+  --util-drop: #c98bff;
   --util-bomb: var(--danger);
   --util-kill: var(--accent-stage);
   --util-death: var(--danger);

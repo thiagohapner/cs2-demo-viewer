@@ -15,6 +15,10 @@ from pathlib import Path
 import numpy as np
 from demoparser2 import DemoParser
 
+# utility a player still holds, by inventory name -> (label, item_pickup name)
+HELD = {"Smoke Grenade": ("Smoke", "smokegrenade"), "Flashbang": ("Flash", "flashbang"),
+        "High Explosive Grenade": ("HE", "hegrenade"), "Molotov": ("Molotov", "molotov"),
+        "Incendiary Grenade": ("Incendiary", "incgrenade"), "Decoy Grenade": ("Decoy", "decoy")}
 SAMPLE = 32  # ticks between path samples (0.5 s at 64 tick)
 GRENADES = {"smoke": "Smoke", "flash": "Flash", "hegrenade": "HE", "molotov": "Molotov",
             "incendiary": "Incendiary", "decoy": "Decoy"}
@@ -56,6 +60,29 @@ def extract(demo, out):
     defuses = p.parse_event("bomb_defused", player=["X", "Y", "last_place_name"])
     gr = p.parse_grenades()
     gr = gr[gr.grenade_type.str.contains("Projectile")]
+
+    # Deliberate drops: a grenade leaves a living player's inventory without being thrown (no
+    # grenade weapon_fire from them shortly before). The teammate who picks up the same kind of
+    # grenade next is the receiver. Same rules as viewer/demo-worker.js.
+    fires = p.parse_event("weapon_fire")
+    fires = fires[fires.weapon.fillna("").str.contains("grenade|flash|molotov|decoy")]
+    thrown = fires.groupby("user_name").tick.apply(list).to_dict()
+    pickups = p.parse_event("item_pickup").sort_values("tick")
+    drops_all, held = [], {}
+    for r in ticks.itertuples():
+        cnt = {}
+        for w in (r.inventory if r.inventory is not None else []):
+            if w in HELD:
+                cnt[w] = cnt.get(w, 0) + 1
+        pv = held.get(r.name)
+        if pv and pv[1] and r.is_alive == True:
+            for w, c in pv[0].items():
+                if cnt.get(w, 0) < c and not any(-32 < r.tick - f < 320 for f in thrown.get(r.name, [])):
+                    pk = pickups[(pickups.tick > r.tick) & (pickups.tick < r.tick + 64 * 15) &
+                                 (pickups.user_name != r.name) & (pickups.item == HELD[w][1])]
+                    drops_all.append({"tick": int(r.tick), "by": r.name, "type": HELD[w][0], "x": int(r.X), "y": int(r.Y),
+                                      "to": pk.iloc[0].user_name if len(pk) else None})
+        held[r.name] = (cnt, r.is_alive == True)
 
     # teammate colors (stable within a map)
     col = p.parse_ticks(["CCSPlayerController.m_iCompTeammateColor"], ticks=[fe_ticks[min(2, len(fe_ticks) - 1)]])
@@ -113,6 +140,9 @@ def extract(demo, out):
                           "x0": int(s.x), "y0": int(s.y), "x1": int(e.x), "y1": int(e.y),
                           "traj": [[int(r.x), int(r.y)] for r in step.itertuples()] + [[int(e.x), int(e.y)]]})
         nades.sort(key=lambda n: n["t"])
+        s0side = dict(zip(s0.name, s0.team_name))
+        drops = [{"t": round((d["tick"] - st) / 64, 1), "by": d["by"], "side": s0side.get(d["by"]), "type": d["type"],
+                  "x": d["x"], "y": d["y"], "to": d["to"]} for d in drops_all if st <= d["tick"] <= en]
 
         kills = [{"t": round((r.tick - st) / 64, 1), "killer": clean(r.attacker_name), "victim": r.user_name,
                   "weapon": r.weapon, "hs": bool(r.headshot), "vx": clean(r.user_X), "vy": clean(r.user_Y),
@@ -130,7 +160,7 @@ def extract(demo, out):
                 bomb["defused_by"] = dd.iloc[0].user_name
 
         result["rounds"].append({"n": rn, "dur": round((en - st) / 64, 1), "sides": sides, "winner": winner,
-                                 "score": sc1, "players": players, "nades": nades, "kills": kills, "bomb": bomb})
+                                 "score": sc1, "players": players, "nades": nades, "drops": drops, "kills": kills, "bomb": bomb})
         print(f"  round {rn:>2}: {winner} wins  {sc1}")
 
     out.write_text(json.dumps(result, separators=(",", ":")))

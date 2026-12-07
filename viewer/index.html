@@ -348,7 +348,7 @@ const VC={};function V(PP=P){const key=M+'|'+PP;if(VC[key])return VC[key];const 
  const rounds=d.rounds.map(r=>{const me=r.players.find(p=>p.name===PP);if(!me)return null;
   return{n:r.n,dur:r.dur,side:me.side,team:me.team,won:r.winner===me.team,score:r.score,equip:me.equip,inv:me.inv||[],path:me.path,places:me.places,bomb:r.bomb,
    nades:r.nades.filter(n=>n.by===PP),kills:r.kills.filter(k=>k.killer===PP),death:r.kills.find(k=>k.victim===PP)||null,
-   others:r.players.filter(p=>p.name!==PP).map(p=>({name:p.name,side:p.side,path:p.path})),allkills:r.kills}}).filter(Boolean);
+   drops:(r.drops||[]).filter(d=>d.by===PP||d.to===PP),others:r.players.filter(p=>p.name!==PP).map(p=>({name:p.name,side:p.side,path:p.path})),allkills:r.kills}}).filter(Boolean);
  const c={};rounds.forEach(r=>r.nades.forEach(n=>{const k=[r.side,n.type,n.from,n.to].join('|');c[k]=(c[k]||0)+1}));
  const lineups=Object.entries(c).filter(([k,v])=>v>=2).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{const[s,t,f,to]=k.split('|');return{side:s,type:t,from:f,to:to,count:v}});
  const K=rounds.reduce((a,r)=>a+r.kills.length,0),Dd=rounds.filter(r=>r.death).length,U=rounds.reduce((a,r)=>a+r.nades.length,0),HS=rounds.reduce((a,r)=>a+r.kills.filter(k=>k.hs).length,0);
@@ -415,13 +415,21 @@ function pillLabel(t,x,y,opt={}){if(opt.dot&&!opt.bg){opt.bg='rgba(17,19,19,.94)
  if(opt.dot){cx.beginPath();cx.arc(x+10,y,3.5,0,7);cx.fillStyle=opt.dot;cx.fill()}
  cx.fillStyle=opt.fg||'#000';cx.fillText(t,x+(opt.dot?18:8),y+4)}
 // a dark chip with a coloured rim and a RadarLab game icon, drawn on the radar
-function badge(icon,color,x,y,r){cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=8;cx.shadowOffsetY=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=TOK('night');cx.fill();cx.restore();
- cx.globalAlpha=.75;cx.lineWidth=1.5;cx.strokeStyle=color;cx.stroke();cx.globalAlpha=1;
+function badge(icon,color,x,y,r){const A=cx.globalAlpha;cx.save();cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=8;cx.shadowOffsetY=1;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=TOK('night');cx.fill();cx.restore();
+ cx.globalAlpha=.75*A;cx.lineWidth=1.5;cx.strokeStyle=color;cx.stroke();cx.globalAlpha=A;
  const k=r*1.4/24;cx.save();cx.translate(x-12*k,y-12*k);cx.scale(k,k);cx.fillStyle=color;
  if(RL_MAP[icon])cx.fill(P2D[icon]||(P2D[icon]=new Path2D(RL_MAP[icon])),'evenodd');else{cx.beginPath();cx.arc(12,12,6,0,7);cx.fill()}cx.restore()}
 const P2D={};
 function nade(type,x,y,r){if(type==='Smoke'){cx.beginPath();cx.arc(x,y,r*3,0,7);cx.fillStyle=rgba(TOK('util-smoke'),.22);cx.fill();cx.strokeStyle=rgba(TOK('ink-on-stage-bare'),.22);cx.lineWidth=1;cx.stroke()}
  badge(NIC[type]||'circle',NAD[type]||'#888',x,y,r*1.55)}
+// utility dropped on purpose: pops in, shown for DROP_S seconds, then fades out. Drop colour with a dashed ring.
+const DROP_S=2.5;
+// g = drops one player made together (within 1.5 s, same receiver): one row of badges, one label
+function dropMark(g,T){const d=g[0],age=T-d.t;if(age<0||age>DROP_S)return;const c=TOK('util-drop');let[x,y]=tf(d.x,d.y);
+ const pop=Math.min(1,age/.25),a=age>DROP_S-.6?(DROP_S-age)/.6:1,r=(8+4*(1-pop))*1.55,gap=2*r+16;
+ cx.save();cx.globalAlpha=a;g.forEach((e,i)=>{const bx=x+i*gap;cx.setLineDash([3,3.5]);cx.lineWidth=2;cx.strokeStyle=c;cx.beginPath();cx.arc(bx,y,r+6,0,7);cx.stroke();cx.setLineDash([]);
+  badge(NIC[e.type]||'circle',c,bx,y,r)});
+ pillLabel(`${g.map(e=>e.type).join(' + ')} dropped${d.to?' → '+d.to:''}`,x+(g.length-1)*gap+r+12,y,{dot:c});cx.restore()}
 // kill (green crosshair) or death (red skull) marker
 function X(x,y,c,s=6){const kill=c==='kill';badge(kill?'kill':'death',kill?KILLC:DEATHC,x,y,s+5)}
 // path colours (tokens): the followed player is path-focus, other selected players are path-ct / path-t
@@ -442,6 +450,8 @@ function draw(){if(!CW)return;G=geo();LBL=[];cx.clearRect(0,0,CW,CH);
  const rs=sh.map(n=>[n,V(n).rounds.find(x=>x.n===r.n)]).filter(x=>x[1]);
  for(const[n,pr]of rs){const f=n===P,c=pathCol(f,pr.side);if(show.path)pathLine(pr.path,tk,c,1,f?3.4:2.6);
   if(show.nades)for(const g of pr.nades){if(g.t>T)continue;traj(g,c,.9);const[a,b]=tf(g.x1,g.y1);nade(g.type,a,b,7);if(f)pillLabel(g.type,a+12,b,{dot:NAD[g.type]})}}
+ if(show.nades){const seen=new Set();for(const[,pr]of rs){const ds=pr.drops.filter(d=>{const k=d.t+d.by+d.type;if(seen.has(k))return false;seen.add(k);return true}),gs=[];
+  for(const d of ds){const g=gs.find(g=>g[0].by===d.by&&g[0].to===d.to&&d.t-g.at(-1).t<=1.5);g?g.push(d):gs.push([d])}gs.forEach(g=>dropMark(g,T))}}
  for(const[n,pr]of rs){if(show.kills)for(const k of pr.kills)if(k.t<=T&&k.vx!=null){const[a,b]=tf(k.vx,k.vy);X(a,b,'kill')}}
  for(const[n,pr]of rs){const f=n===P;
   if(pr.death&&pr.death.t<=T){if(pr.death.vx!=null){const[a,b]=tf(pr.death.vx,pr.death.vy);avatar(n,a,b,f?12:10,.45);X(a,b,'death',8)}continue}

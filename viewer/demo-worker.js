@@ -10,6 +10,10 @@ importScripts('parser/demoparser2.js?v=dev');
 const SAMPLE = 32; // ticks between path samples (0.5 s at 64 tick)
 const GRENADES = [['smoke', 'Smoke'], ['flash', 'Flash'], ['hegrenade', 'HE'], ['molotov', 'Molotov'],
   ['incendiary', 'Incendiary'], ['decoy', 'Decoy']];
+// utility a player still holds, by inventory name -> [label, item_pickup name]
+const HELD = {'Smoke Grenade': ['Smoke', 'smokegrenade'], 'Flashbang': ['Flash', 'flashbang'],
+  'High Explosive Grenade': ['HE', 'hegrenade'], 'Molotov': ['Molotov', 'molotov'],
+  'Incendiary Grenade': ['Incendiary', 'incgrenade'], 'Decoy Grenade': ['Decoy', 'decoy']};
 const PROPS = ['X', 'Y', 'Z', 'last_place_name', 'team_name', 'team_clan_name', 'is_alive',
   'total_rounds_played', 'team_rounds_total', 'current_equip_value', 'inventory'];
 
@@ -84,6 +88,29 @@ function build(bytes, cal) {
     gx = col(G, 'x'), gy = col(G, 'y'), gz = col(G, 'z'), gName = col(G, 'name');
   const gr = [];
   for (let i = 0; i < gType.length; i++) if (gType[i] && gType[i].includes('Projectile')) gr.push(i);
+
+  // Deliberate drops: a grenade leaves a living player's inventory without being thrown
+  // (no grenade weapon_fire from them shortly before). Deaths are excluded because the player
+  // must still be alive. The teammate who picks up the same kind of grenade next is the receiver.
+  const fires = rows(P.parseEvent(bytes, 'weapon_fire')).filter(r => /grenade|flash|molotov|decoy/.test(r.weapon || ''));
+  const thrownBy = new Map();
+  for (const r of fires) { if (!thrownBy.has(r.user_name)) thrownBy.set(r.user_name, []); thrownBy.get(r.user_name).push(r.tick); }
+  const pickups = rows(P.parseEvent(bytes, 'item_pickup')).sort((a, b) => a.tick - b.tick);
+  const dropsAll = [], held = new Map();
+  for (const i of idx) {
+    const n = name[i], cnt = {};
+    for (const w of inv[i] || []) if (HELD[w]) cnt[w] = (cnt[w] || 0) + 1;
+    const pv = held.get(n);
+    if (pv && pv.alive && alive[i] === true) {
+      for (const w in pv.cnt) if ((cnt[w] || 0) < pv.cnt[w]) {
+        const t = tk[i];
+        if ((thrownBy.get(n) || []).some(f => t - f > -32 && t - f < 320)) continue;
+        const pk = pickups.find(r => r.tick > t && r.tick < t + 64 * 15 && r.user_name !== n && r.item === HELD[w][1]);
+        dropsAll.push({tick: t, by: n, type: HELD[w][0], x: int(X[i]), y: int(Y[i]), to: pk ? pk.user_name : null});
+      }
+    }
+    held.set(n, {cnt, alive: alive[i] === true});
+  }
 
   progress(0.8, 'Building rounds');
   // teammate colors (stable within a map)
@@ -199,6 +226,8 @@ function build(bytes, cal) {
         x0: int(gx[s]), y0: int(gy[s]), x1: int(gx[f]), y1: int(gy[f]), traj});
     }
     nades.sort((p, q) => p.t - q.t);
+    const drops = dropsAll.filter(d => d.tick >= st && d.tick <= en).map(d => ({t: secs(d.tick - st), by: d.by,
+      side: s0names.has(d.by) ? s0names.get(d.by) : null, type: d.type, x: d.x, y: d.y, to: d.to}));
 
     const kills = deaths.filter(r => r.tick >= st && r.tick <= en + 64 * 6).map(r => ({
       t: secs(r.tick - st), killer: r.attacker_name ?? null, victim: r.user_name, weapon: r.weapon,
@@ -213,7 +242,7 @@ function build(bytes, cal) {
       const dd = defuses.find(r => r.tick >= st && r.tick <= en + 64);
       if (dd) bomb.defused_by = dd.user_name;
     }
-    out.rounds.push({n: rn, dur: secs(en - st), sides, winner, score: sc1, players, nades, kills, bomb});
+    out.rounds.push({n: rn, dur: secs(en - st), sides, winner, score: sc1, players, nades, drops, kills, bomb});
   }
 
   // --- build_maps(): radar crop and teams ---------------------------------------------------
@@ -230,7 +259,7 @@ function build(bytes, cal) {
   return {map: mapname, key, label,
     radar: `radars/${mapname}.png`, cal: c, crop, colors, teams,
     rounds: out.rounds.map(r => ({n: r.n, dur: r.dur, winner: r.winner, score: r.score, bomb: r.bomb,
-      nades: r.nades, kills: r.kills, players: r.players}))};
+      nades: r.nades, drops: r.drops, kills: r.kills, players: r.players}))};
 }
 
 onmessage = async e => {

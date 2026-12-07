@@ -47,7 +47,7 @@ def build_maps(files, aliases):
         out[key] = {"map": m, "label": key.capitalize() if key != "dust2" else "Dust2", "order": order,
                     "radar": f"radars/{m}.png", "cal": c, "crop": crop, "colors": d["colors"],
                     "teams": teams, "alias": {t: aliases[t] for t in teams if t in aliases},
-                    "rounds": [{k: r[k] for k in ("n", "dur", "winner", "score", "bomb", "nades", "kills", "players")}
+                    "rounds": [{k: r[k] for k in ("n", "dur", "winner", "score", "bomb", "nades", "drops", "kills", "players")}
                                for r in d["rounds"]]}
         print(f"  {key}: {len(d['rounds'])} rounds, final {d['rounds'][-1]['score']}")
     return out
