@@ -420,6 +420,9 @@ function badge(icon,color,x,y,r){const A=cx.globalAlpha;cx.save();cx.shadowColor
  const k=r*1.4/24;cx.save();cx.translate(x-12*k,y-12*k);cx.scale(k,k);cx.fillStyle=color;
  if(RL_MAP[icon])cx.fill(P2D[icon]||(P2D[icon]=new Path2D(RL_MAP[icon])),'evenodd');else{cx.beginPath();cx.arc(12,12,6,0,7);cx.fill()}cx.restore()}
 const P2D={};
+// the round's main gun from the round-start loadout: the primary if there is one, else the pistol (muted)
+const PISTOL=/Glock|USP|P2000|P250|Five-SeveN|Tec-9|CZ75|Desert Eagle|Dual Berettas|R8/i,NOTGUN=/Grenade|Flashbang|Molotov|Decoy|C4|Knife|Bayonet|Karambit|Daggers|Zeus|Taser/i;
+function mainGun(inv){const g=(inv||[]).filter(w=>!NOTGUN.test(w)),p=g.find(w=>!PISTOL.test(w));return p?esc(p):g[0]?`<span class="mut">${esc(g[0])}</span>`:'<span class="mut">–</span>'}
 function nade(type,x,y,r){if(type==='Smoke'){cx.beginPath();cx.arc(x,y,r*3,0,7);cx.fillStyle=rgba(TOK('util-smoke'),.22);cx.fill();cx.strokeStyle=rgba(TOK('ink-on-stage-bare'),.22);cx.lineWidth=1;cx.stroke()}
  badge(NIC[type]||'circle',NAD[type]||'#888',x,y,r*1.55)}
 // utility dropped on purpose: pops in, shown for DROP_S seconds, then fades out. Drop colour with a dashed ring.
@@ -520,7 +523,7 @@ function right(){const v=V(),el=$('right');
  if(FOLDER[P])el.querySelector('.phc').remove();
  el.querySelectorAll('.ev[data-t]').forEach(d=>d.onclick=()=>{T=+d.dataset.t+0.5;$('t').value=T;draw()})}
 function below(){const v=V();document.querySelectorAll('.fpn').forEach(e=>e.textContent=P+' on '+MN[M]);
- $('rtable').innerHTML=`<tr><th>Rd</th><th>Side</th><th>Result</th><th class="n">Equip</th><th>Route</th><th>Utility</th><th class="n">K</th><th>Death</th></tr>`+v.rounds.map((r,i)=>`<tr data-i="${i}" class="${MODE==='round'&&i===R?'on':''}"><td>${r.n}</td><td class="${sc(r.side)}">${sl(r.side)}</td><td class="${r.won?'w':'l'}">${r.won?'Won':'Lost'}</td><td class="n">$${(r.equip||0).toLocaleString()}</td><td class="mut">${esc(r.places.slice(0,5).join(' → '))}</td><td>${r.nades.map(n=>`<span title="${esc(n.type+': '+n.from+' → '+n.to)}">${nic(n.type)}</span>`).join('')||'<span class="mut">none</span>'}</td><td class="n">${r.kills.length||''}</td><td class="mut">${r.death?fmt(r.death.t)+' · '+esc(r.death.vplace):''}</td></tr>`).join('');
+ $('rtable').innerHTML=`<tr><th>Rd</th><th>Side</th><th>Result</th><th class="n">Equip</th><th>Route</th><th>Utility</th><th>Weapon</th><th class="n">K</th><th>Death</th></tr>`+v.rounds.map((r,i)=>`<tr data-i="${i}" class="${MODE==='round'&&i===R?'on':''}"><td>${r.n}</td><td class="${sc(r.side)}">${sl(r.side)}</td><td class="${r.won?'w':'l'}">${r.won?'Won':'Lost'}</td><td class="n">$${(r.equip||0).toLocaleString()}</td><td class="mut">${esc(r.places.slice(0,5).join(' → '))}</td><td>${r.nades.map(n=>`<span title="${esc(n.type+': '+n.from+' → '+n.to)}">${nic(n.type)}</span>`).join('')||'<span class="mut">none</span>'}</td><td style="white-space:nowrap">${mainGun(r.inv)}</td><td class="n">${r.kills.length||''}</td><td class="mut">${r.death?fmt(r.death.t)+' · '+esc(r.death.vplace):''}</td></tr>`).join('');
  document.querySelectorAll('#rtable tr[data-i]').forEach(tr=>tr.onclick=()=>{MODE='round';R=+tr.dataset.i;T=0;render();scrollTo({top:0,behavior:'smooth'})});
  $('lineups').innerHTML=`<tr><th>Side</th><th>Type</th><th>From → To</th><th class="n">×</th></tr>`+(v.lineups.map(l=>`<tr><td class="${sc(l.side)}">${sl(l.side)}</td><td>${nic(l.type)} ${l.type}</td><td>${esc(l.from)} → ${esc(l.to)}</td><td class="n">${l.count}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">No repeated throws</td></tr>')}
 function render(){if(!SHOWN.has(P))SHOWN.add(P);const n=V().rounds.length;if(R>=n)R=n-1;topnav();hero();roster();bottom();right();below();draw()}
